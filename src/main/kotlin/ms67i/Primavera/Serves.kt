@@ -26,7 +26,7 @@ enum class StatusEnm{
 }//StatusEnm
 
 /**
- * Корректировка статуса дуги в зависимости от значений фактичесого начала и окончания работы
+ * Корректировка статуса дуги в зависимости от значений фактического начала и окончания работы
  * с учетом предыдущего значения статуса
  */
 fun statusEdgeTask(dataActStr: Int,dataActFin: Int, status: StatusEnm=StatusEnm.WAIT):StatusEnm{

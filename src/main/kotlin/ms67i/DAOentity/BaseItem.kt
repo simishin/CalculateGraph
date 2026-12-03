@@ -16,9 +16,9 @@ abstract class BaseItem: LinkDBase {//baseItem
 
     init {
         id=-1L
-        idPrj=0
+        idPrj=-1
         idInPr=-1
-        status=0
+        status=-1
         create=0        //в базе это ключевое слово, заменено на createData
         modifi=0        //в базе это ключевое слово, заменено на modifiData
         author=0
@@ -60,16 +60,18 @@ abstract class BaseItem: LinkDBase {//baseItem
     override fun toString(): String {
         return "BaseItem(id=$id, idPrj=$idPrj, idInPr=$idInPr, status=$status, create=$create, modifi=$modifi, author=$author)"
     }
-
+    override fun orderSql(): String{return " ORDER BY idInPr "}
+    override fun whereSql(): String {
+        if (idPrj <0 ) return ""
+        val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
+        if (idInPr > -1) rez.append(" AND idInPr = $idInPr")
+        if (status > -1) rez.append(" AND status = $status")
+        if (id > -1) rez.append(" AND id = $id")
+        return rez.toString()
+    }//sqlSelect
     companion object {
         val paramBase = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,"
 
-        fun sqlSelectWhere(idPrj: Int, idInPr: Int=-1, status: Int=-1): String {
-            val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
-            if (idInPr > -1) rez.append(" AND idInPr = $idInPr")
-            if (status > -1) rez.append(" AND status = $status")
-            rez.append(" ORDER BY idInPr ")
-            return rez.toString()
-        }//sqlSelect
+
     }//companion object
 }//class BaseItem

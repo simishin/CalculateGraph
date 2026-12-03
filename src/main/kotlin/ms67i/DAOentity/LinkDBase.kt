@@ -11,6 +11,8 @@ interface LinkDBase {
     fun filterName(): String//имя столбца по которому можно отбирать строки, например проект
     fun id(): Long
     fun filter(): Int
+    fun orderSql(): String {return "id"}
+    fun whereSql(): String
     /**
      * Создание нового элемента с нулевым конструктором на базе имеющегося
      */

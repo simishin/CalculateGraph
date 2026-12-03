@@ -69,7 +69,7 @@ class ConnectSecDBase {//ConnectSecDBase
                 }
             } catch (e: IOException) { e.printStackTrace() }
             println("Connect set:$typeBase $username:$password > $url")
-            return typeBase>0 && !username.isEmpty() && !password.isEmpty() && !url.isEmpty()
+            return typeBase>=0 && !username.isEmpty() && !password.isEmpty() && !url.isEmpty()
         }//init
     }//companion
 
@@ -421,20 +421,20 @@ class ConnectSecDBase {//ConnectSecDBase
      * Результат: количество считанных объектов или отрицательный код ошибки
      */
 
-    fun read(itms: MutableList<LinkDBase>, limit: Int=-1, offset: Int=-1): Int{
-        if (itms.isEmpty()) return -5
-        val itm = itms.first()
-        if (connect.isClosed) return -4
-        val ss= if (limit > 0) when(typeBase){
-            0-> "ORDER BY id LIMIT $limit OFFSET $offset"
-            else -> "ORDER BY id OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
-        } else ""
-        val prm = itm.paramDAO()
-        itms.clear()
-        connect.createStatement().executeQuery("SELECT * FROM ${prm.tabName} $ss")
-            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
-        return itms.size
-    }//readTable-------------------------------------------------------
+//    fun read(itms: MutableList<LinkDBase>, limit: Int=-1, offset: Int=-1): Int{
+//        if (itms.isEmpty()) return -5
+//        val itm = itms.first()
+//        if (connect.isClosed) return -4
+//        val ss= if (limit > 0) when(typeBase){
+//            0-> "ORDER BY id LIMIT $limit OFFSET $offset"
+//            else -> "ORDER BY id OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+//        } else ""
+//        val prm = itm.paramDAO()
+//        itms.clear()
+//        connect.createStatement().executeQuery("SELECT * FROM ${prm.tabName} $ss")
+//            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
+//        return itms.size
+//    }//readTable-------------------------------------------------------
 
     fun read(itms: MutableList<LinkDBase>, nameWh: String, idWh: Int, limit: Int=-1, offset: Int=-1): Int{
         if (nameWh.isEmpty() or ( idWh <0 )) return -6
@@ -452,6 +452,24 @@ class ConnectSecDBase {//ConnectSecDBase
             .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
         return itms.size
     }//readTable-------------------------------------------------------
+
+    fun read(itms: MutableList<LinkDBase>, limit: Int=-1, offset: Int=-1): Int{
+        if (itms.isEmpty()) return -5
+        val itm = itms.first()
+        if (connect.isClosed) return -4
+        val where = itm.whereSql()
+        val ss=itm.orderSql() + if (limit > 0) when(typeBase){
+            0-> "LIMIT $limit OFFSET $offset"
+            else -> "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+        } else ""
+        val prm = itm.paramDAO()
+        itms.clear()
+        connect.createStatement().executeQuery(
+            "SELECT * FROM ${prm.tabName} $where $ss")
+            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
+        return itms.size
+    }//readTable-------------------------------------------------------
+
 }//class ConnectSecDBase ==============================================
 
 /**

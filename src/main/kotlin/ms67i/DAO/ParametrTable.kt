@@ -138,7 +138,7 @@ class ParametrTable @JvmOverloads constructor(paramTable: String) { //class Anal
                     when(q.type){
                         TypeColumnDbase.SMALLINT -> rez.append("SMALLSERIAL")
                         TypeColumnDbase.INT -> rez.append("SERIAL")
-                        TypeColumnDbase.BIGINT -> rez.append("BIGSERIAL ")
+                        TypeColumnDbase.BIGINT -> rez.append("BIGSERIAL")
                         else -> rez.append(q.type)
                     }
                 } else rez.append(q.type)
