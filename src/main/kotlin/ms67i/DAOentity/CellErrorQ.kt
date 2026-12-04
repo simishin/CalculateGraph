@@ -66,9 +66,9 @@ class CellErrorQ : LinkDBase {//CellErrorQ
         }
     }
 
-    override fun idName(): String { return "id" }
-
-    override fun filterName(): String { return "typeError" }
+//    override fun idName(): String { return "id" }
+//
+//    override fun filterName(): String { return "typeError" }
     override fun id(): Long { return (id?:-1) as Long }
 
     override fun filter(): Int { return typeError }

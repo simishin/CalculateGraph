@@ -7,9 +7,9 @@ interface LinkDBase {
     fun paramDAO(): ParametrTable
     fun get(i: Int): Any
     fun set(i: Int, itm: Any)
-    fun idName(): String    //имя столбца идентификатора
-    fun filterName(): String//имя столбца по которому можно отбирать строки, например проект
-    fun id(): Long
+//    fun idName(): String    //имя столбца идентификатора
+//    fun filterName(): String//имя столбца по которому можно отбирать строки, например проект
+    fun id(): Long  //используется при UPDATE
     fun filter(): Int
     fun orderSql(): String {return "id"}
     fun whereSql(): String

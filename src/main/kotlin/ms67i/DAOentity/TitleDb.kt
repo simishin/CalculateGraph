@@ -9,7 +9,7 @@ import jakarta.persistence.*
 @Entity
 @Table(name = "graph_title")
 open class TitleDb(
-) : IntCommunication<TitleDb> {
+)  {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long = 0   //идентификатор дуги (первичный ключ)
@@ -51,8 +51,5 @@ open class TitleDb(
 //            field = value
 //        }
 
-    override fun localId(): Int {
-        return idTitle
-    }
 
 }

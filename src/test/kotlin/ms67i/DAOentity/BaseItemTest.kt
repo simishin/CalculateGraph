@@ -1,6 +1,7 @@
 package ms67i.DAOentity
 
 import ms67i.DAO.ConnectSecDBase
+import ms67i.DAO.inizializSesion
 import ms67i.utilits.nowData
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
@@ -18,7 +19,7 @@ class BaseItemTest {
         println(">>> BaseItemTest >>>")
     }
     /**
-     * проверка элемента на функциональность методов
+     * Проверка элемента на функциональность методов
      */
     @Test
     fun testA() {
@@ -55,15 +56,24 @@ class BaseItemTest {
         conn.close()
     }
     /**
-     * Создание таблицы
+     *  Удаление таблицы
      */
     @Test
     fun testC() {
         val x = AuthorDb()
         val conn = ConnectSecDBase()
+        println("delete:"+conn.deleteTable(x))
+    }
+    /**
+     * Создание таблицы
+     */
+    @Test
+    fun testD() {
+        val x = AuthorDb()
+        val conn = ConnectSecDBase()
         val istab= conn.isTable(x.parametrDAO)
         println("isTable: _$istab _")
-        if (istab) {conn.createTable(x.parametrDAO,false) }
+        if (istab<0) {conn.createTable(x.parametrDAO,false) }
         conn.prnTableList()
         conn.close()
     }
@@ -71,15 +81,15 @@ class BaseItemTest {
      * Запись и чтение данных
      */
     @Test
-    fun testD() {
+    fun testE() {
         val conn = ConnectSecDBase()
         val x = AuthorDb()
         val lst: MutableList<LinkDBase> =  ArrayList<LinkDBase>()
         lst.add(x)
-        val readTable =conn.read(lst)
-
+        val y =conn.read(lst)
         for (e in lst) println("${e.toString()}  ")
-        println("=${readTable}")
+        println("=${y}")
+
         x.set(0,12L)
         x.set(1,20)
         x.set(2,30)
@@ -87,11 +97,69 @@ class BaseItemTest {
         x.set(4,50)
         x.set(5,60)
         x.set(6,70)
-        x.set(7,"x7")
-        x.set(8,"x8")
-        x.set(9,10)
+        x.set(7,80)
+        x.set(8,"x7")
+        x.set(9,"x8")
+        x.set(10,10)
         println("${x.toString()}")
         val i: Int= conn.insert(x)
+        conn.close()
+    }
+
+    /**
+     * Чтение Авторов
+     */
+    @Test
+    fun testF() {
+        val conn = ConnectSecDBase()
+        val lst: MutableList<LinkDBase> = mutableListOf(AuthorDb())
+        val y =conn.read(lst)
+        for (e in lst) println("${e.toString()}  ")
+        println("=${y}")
+        conn.close()
+    }
+    /**
+     * Проверка инициализации сессии
+     */
+    @Test
+    fun testG() {
+        val conn =inizializSesion()
+        val lst: MutableList<LinkDBase> = mutableListOf(AuthorDb())
+//        val conn = ConnectSecDBase()
+        val y =conn.read(lst)
+        for (e in lst) println("${e.toString()}  ")
+        println("=${y}")
+        conn.close()
+    }
+
+    /**
+     * Проверка удаления записи по идентификатору
+     */
+    @Test
+    fun testH() {
+        val conn = ConnectSecDBase()
+        val x = AuthorDb()
+        x.id=13
+        println("=${conn.deleteRecord(x)}")
+
+    }
+    /**
+     * Проверка изменения записи
+     */
+    @Test
+    fun testJ() {
+        val conn = ConnectSecDBase()
+        val x = AuthorDb()
+        x.idPrj=0
+        val lst: MutableList<LinkDBase> = mutableListOf(x)
+        val i =conn.read(lst)
+        println("=${i}")
+        val k= lst.first() as AuthorDb
+        k.status++
+        conn.update(k)
+        val j =conn.read(lst)
+        for (e in lst) println("${e.toString()}  ")
+        println("=${j}")
         conn.close()
     }
 

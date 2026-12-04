@@ -45,8 +45,6 @@ class ConnectSecDBase {//ConnectSecDBase
         connect = DriverManager.getConnection(url, username, password)
     }//init
     companion object{
-        val nowDate = nowData() //текущая дата в формате числа дней от 1700 года (формат xlsx)
-        var idAuthor: Int=-1    //идентификатор логина пользователя для записи в базу данных
         var username: String="" //имя пользователя для подключения к базе данных
         var password: String="" //пароль для подключения к базе данных
         var url: String="" //путь к базе данных
@@ -130,9 +128,10 @@ class ConnectSecDBase {//ConnectSecDBase
     fun deleteRecord(itm: LinkDBase, nameWh: String="", idWh: Int=-1): Int{
         if (connect.isClosed) return -4
         var rez=0
-        val sql = if (nameWh.isEmpty())
-            "DELETE FROM ${itm.paramDAO().tabName} WHERE ${itm.idName()} = ${itm.id()}"
-            else
+        val sql = if (nameWh.isEmpty()) {
+            if (itm.whereSql().isEmpty()) return -3
+            "DELETE FROM ${itm.paramDAO().tabName} ${itm.whereSql()}"
+            } else
             "DELETE FROM ${itm.paramDAO().tabName} WHERE ${nameWh} = ${idWh}"
         try {
             connect.use { connection -> rez=connection.createStatement().executeUpdate(sql) }
@@ -166,7 +165,7 @@ class ConnectSecDBase {//ConnectSecDBase
 
     /**
      * Удаление таблицы из базы данных
-     * Параметр: имя таблицы
+     * Параметр: имя объекта
      * Результат:
      */
     fun deleteTable(itm: LinkDBase):Int {
@@ -174,41 +173,16 @@ class ConnectSecDBase {//ConnectSecDBase
         val sql = "DROP TABLE ${itm.paramDAO().tabName}"
         return executeModifi(sql)
     }//deleteTable
-
-    fun deleteTable(name:String):Int {
-        if (connect.isClosed) return -4
-        val sql = "DROP TABLE ${name}"
-        return executeModifi(sql)
-    }//deleteTable
-
     /**
      * Удаление таблицы из базы данных
      * Параметр: имя таблицы
      * Результат:
      */
-    fun deleteTable(name:String, close: Boolean=true):Int {
-        if (name.isEmpty()) return -3
+    fun deleteTable(name:String):Int {
         if (connect.isClosed) return -4
-//    val sql = "DELETE FROM '$name'"
-        val sql = "DROP TABLE $name"
-        val statement: Statement = connect.createStatement()
-        try {
-            val rowsCount: Int = statement.executeUpdate(sql)
-        } catch (e: SQLException) {
-            println("failed:(${e.getSQLState()})>>>${sql}<<<")
-            println(e)
-            return -2
-        } catch (ex: Exception) {
-            println("Connection failed...")
-            println(ex)
-            return -1
-        } finally {
-            if (close){connect.close(); println("Conect CLOSE")
-            }
-        }
-        return 1
+        val sql = "DROP TABLE ${name}"
+        return executeModifi(sql)
     }//deleteTable
-
     /**
      * Создание таблицы базы данных
      * Параметр: имя таблицы, строка параметров полелй
@@ -243,8 +217,7 @@ class ConnectSecDBase {//ConnectSecDBase
      * @return ИСТИНА если таблица существует и структура соответствует
      * Результат: -1 если не найдена, 0 если не совпадает, 1 если нормально
      */
-    fun isTable(paramTable: ParametrTable): Boolean {
-        if (paramTable.tabName.isEmpty()) { return false }
+    fun isTable(paramTable: ParametrTable): Int {
         var meta: DatabaseMetaData? = null
         try {
             meta = connect.getMetaData()
@@ -264,7 +237,7 @@ class ConnectSecDBase {//ConnectSecDBase
                 }
             }
             if (!nx) {
-                println("\nTable not faund: ${paramTable.tabName}");return true }
+                println("\nTable not faund: ${paramTable.tabName}");return -1 }
             //проверяем дальше соответствие полей
             val columnNamePattern: String? = null
             val rsColumns = meta.getColumns(catalog, schemaPattern, tableName, columnNamePattern)
@@ -274,7 +247,7 @@ class ConnectSecDBase {//ConnectSecDBase
                 i--
                 if (i<0) {//таюлица меньше макета
                     println("Smol parameter Table")
-                    return false
+                    return 0
                 }
                 val columnName = rsColumns.getString("COLUMN_NAME")
                 val columnType = rsColumns.getString("TYPE_NAME")
@@ -282,12 +255,12 @@ class ConnectSecDBase {//ConnectSecDBase
 
                 if( !paramTable.analizColumn(columnName, columnType, columnSize)) {
                     println(columnName + " - " + columnType + "(" + columnSize + ")")
-                    return false
+                    return 0
                 }
             }//while
             if (i>0) {//таюлица больше макета
                 println("More parameter Table")
-                return false
+                return 0
             }
             //проверка первичного ключа
             var rez = true
@@ -297,9 +270,8 @@ class ConnectSecDBase {//ConnectSecDBase
                 rez = rez && paramTable.analizColumnPrKey(primaryKeyColumn)
                 if (!rez) println("\tPrimary Key Column: ${primaryKeyColumn} NOT found")
             }
-            return rez
-        } catch (e: SQLException) { throw kotlin.RuntimeException(e)
-        }
+            return if (rez) 1 else 0
+        } catch (e: SQLException) { throw kotlin.RuntimeException(e) }
     } //isTable
 
     fun update(itms: MutableList<LinkDBase>): Int {
@@ -365,7 +337,7 @@ class ConnectSecDBase {//ConnectSecDBase
     fun insert(itm: LinkDBase): Int {
         if (connect.isClosed) return -4
         val sql =  itm.paramDAO().insertSql
-        println("=>>> ${sql}")
+//        println("=>>> ${sql}")
         var rowsCount: Int = -1
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
@@ -389,7 +361,7 @@ class ConnectSecDBase {//ConnectSecDBase
         if (connect.isClosed) return -4
         val sql = itms.first().paramDAO().insertSql
         var rowsCount: Int = -1
-        println("=>>> ${sql}")
+//        println("=>>> ${sql}")
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
@@ -420,21 +392,6 @@ class ConnectSecDBase {//ConnectSecDBase
      * Исходные данные: массив элементов содержащий один элемент по которому определяется класс
      * Результат: количество считанных объектов или отрицательный код ошибки
      */
-
-//    fun read(itms: MutableList<LinkDBase>, limit: Int=-1, offset: Int=-1): Int{
-//        if (itms.isEmpty()) return -5
-//        val itm = itms.first()
-//        if (connect.isClosed) return -4
-//        val ss= if (limit > 0) when(typeBase){
-//            0-> "ORDER BY id LIMIT $limit OFFSET $offset"
-//            else -> "ORDER BY id OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
-//        } else ""
-//        val prm = itm.paramDAO()
-//        itms.clear()
-//        connect.createStatement().executeQuery("SELECT * FROM ${prm.tabName} $ss")
-//            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
-//        return itms.size
-//    }//readTable-------------------------------------------------------
 
     fun read(itms: MutableList<LinkDBase>, nameWh: String, idWh: Int, limit: Int=-1, offset: Int=-1): Int{
         if (nameWh.isEmpty() or ( idWh <0 )) return -6
@@ -502,10 +459,10 @@ private fun getObject(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement
     var i=0
     val prm = itm.paramDAO()
     for (e in prm.lst){
-        if (e.identity) continue
+        if (e.identity) continue //isId блокирует для UPDATE
         i++
         if (i > prm.countCol) break
-        println(">>${i}: ${prm.lst[i].type.name} ${itm.get(i)}")
+//        println(">>${i}: ${prm.lst[i].type.name} ${itm.get(i)}")
         when(prm.lst[i].type){
             TypeColumnDbase.INT-> stmt.setInt(i,itm.get(i) as Int)
             TypeColumnDbase.TINYINT-> stmt.setByte(i,itm.get(i) as Byte)

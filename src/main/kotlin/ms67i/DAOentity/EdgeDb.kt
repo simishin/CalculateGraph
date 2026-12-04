@@ -1,7 +1,7 @@
 package ms67i.DAOentity
 
-import ms67i.DAO.LocalDateBases
-import ms67i.DAO.LocalDateBases.dataBaseTableEdge
+//import ms67i.DAO.LocalDateBases
+//import ms67i.DAO.LocalDateBases.dataBaseTableEdge
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Primavera.ConstraintTypEnm
 import ms67i.Primavera.StatusEnm
@@ -9,7 +9,7 @@ import ms67i.Primavera.TskTypEnm
 import ms67i.utilits.DateTim
 
 
-open class EdgeDb():IntCommunication<EdgeDb>{
+open class EdgeDb(){
     var id:         Long=0  //идентификатор дуги (первичный ключ),
     var idProdj:    Int=-1  //идентификатор проекта для фильтрации
     var dataCreat:  Long=0  //унификация записи через время создания (контроль)
@@ -43,14 +43,12 @@ open class EdgeDb():IntCommunication<EdgeDb>{
     var freeFloat:  Int=-1  //для тестирования
 
 
-    override fun localId(): Int{return idDescr}
-
     companion object {
-        fun find(idProdj: Int, idDescr: Int): Long {
-            for (x in dataBaseTableEdge)
-                if (x.idProdj == idProdj && x.idDescr == idDescr) return x.id
-            return -1
-        }//find
+//        fun find(idProdj: Int, idDescr: Int): Long {
+//            for (x in dataBaseTableEdge)
+//                if (x.idProdj == idProdj && x.idDescr == idDescr) return x.id
+//            return -1
+//        }//find
         fun parametrFrom(status:StatusEnm, type:TskTypEnm, constType:ConstraintTypEnm, duratiType: Int): Int{
             return (status.ordinal shl 24)+(type.ordinal shl 16)+(constType.ordinal shl 8)+duratiType
         }//parametrFrom
@@ -69,7 +67,7 @@ open class EdgeDb():IntCommunication<EdgeDb>{
 
         fun create(idNewProdject: Int, descr: TaskDescript):EdgeDb{
             val rez = EdgeDb()
-            rez.id =  LocalDateBases.newIdDataBaseTableEdge()//id
+//            rez.id =  LocalDateBases.newIdDataBaseTableEdge()//id
             rez.idProdj = idNewProdject//idProdj
             rez.dataCreat = DateTim.nowDataLong//dataCreat
 //            rez.nameId = -1//nameId

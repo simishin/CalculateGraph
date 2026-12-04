@@ -13,24 +13,23 @@ abstract class BaseItem: LinkDBase {//baseItem
     var create: Int     //4 дату создания
     var modifi: Int     //5 дату ключевых изменений (включая статус)
     var author: Int     //6 крайнего автора
+    var orderI: Int     //7 принудительная сортировка
 
     init {
-        id=-1L
-        idPrj=-1
-        idInPr=-1
-        status=-1
-        create=0        //в базе это ключевое слово, заменено на createData
-        modifi=0        //в базе это ключевое слово, заменено на modifiData
-        author=0
+        id      =-1L
+        idPrj   =-1     //фильтр отключен
+        idInPr  =-1     //фильтр отключен
+        status  =-1     //фильтр отключен
+        create  =0      //в базе это ключевое слово, заменено на createData
+        modifi  =0      //в базе это ключевое слово, заменено на modifiData
+        author  =0
+        orderI  =-1     //в базе это ключевое слово, заменено на orderItm
     }//init
     abstract override fun newItm(): LinkDBase    //Создание нового элемента с нулевым конструктором на базе имеющегося
-//    abstract override fun get(i: Int): Any       //Извлечение параметров из элемента
-//    abstract override fun set(i: Int, itm: Any)  //Складывание параметров в элемент
-    override fun filterName(): String { return "idPrj" }
-    override fun idName(): String {return "id"}
+//    override fun filterName(): String { return "idPrj" }
+//    override fun idName(): String {return "id"}
     override fun id(): Long { return id }
     override fun filter(): Int {return idPrj }
-//    override fun paramDAO(): ParametrTable { return paramDAO }
     abstract override fun paramDAO(): ParametrTable
     override fun get(i: Int): Any { //Извлечение параметров из элемента
         return when(i){
@@ -41,6 +40,7 @@ abstract class BaseItem: LinkDBase {//baseItem
             4->create
             5->modifi
             6->author
+            7->orderI
             else -> idInPr
         }!!
     }
@@ -53,25 +53,26 @@ abstract class BaseItem: LinkDBase {//baseItem
             4->create = itm as Int
             5->modifi = itm as Int
             6->author = itm as Int
+            7->orderI = itm as Int
             else -> {}
         }
     }
 
     override fun toString(): String {
-        return "BaseItem(id=$id, idPrj=$idPrj, idInPr=$idInPr, status=$status, create=$create, modifi=$modifi, author=$author)"
+        return "BaseItem(id=$id, idPrj=$idPrj, idInPr=$idInPr, status=$status, create=$create, modifi=$modifi, author=$author, order=$orderI)"
     }
-    override fun orderSql(): String{return " ORDER BY idInPr "}
+    override fun orderSql(): String{return " ORDER BY orderItm, idInPr "}
     override fun whereSql(): String {
+        if (id > -1) return kotlin.text.StringBuilder("WHERE id = $id").toString()
         if (idPrj <0 ) return ""
         val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
         if (idInPr > -1) rez.append(" AND idInPr = $idInPr")
         if (status > -1) rez.append(" AND status = $status")
-        if (id > -1) rez.append(" AND id = $id")
+//        if (id > -1) rez.append(" AND id = $id")
         return rez.toString()
     }//sqlSelect
     companion object {
-        val paramBase = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,"
-
-
+        val paramBase = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,orderItm:int*n,"
+        val beg=8   //количество занятых позиций для get и set полей объектов
     }//companion object
 }//class BaseItem
