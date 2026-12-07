@@ -1,5 +1,7 @@
 package ms67i.DAO
 
+import ms67i.DAOentity.BaseItem
+import ms67i.DAOentity.BaseItem.Companion.paramModifi
 import kotlin.text.equals
 import kotlin.text.indexOf
 import kotlin.text.repeat
@@ -21,8 +23,10 @@ class ParametrTable @JvmOverloads constructor(paramTable: String) { //class Anal
     val tabName: String //имя таблицы
     val lst: MutableList<ColumnTableDBase> = kotlin.collections.ArrayList<ColumnTableDBase>() //список полей таблицы
     val countCol: Int //количество полей не являющимися первичными ключами
-    val insertSql: String
-    val updateSql: String
+    val insertSql: String   //добавление элемента
+    val updateSql: String   //полное копирование элемента в базу
+    val modifiSql: String   //изменение элемента в безе с автозаполнением полей
+    val chageStatus: String //изменение статуса и сортировки у элемента в базе
     init {
         var ki: Int
         var ka: Int
@@ -97,7 +101,7 @@ class ParametrTable @JvmOverloads constructor(paramTable: String) { //class Anal
         insertSql=rez.toString()
         //update
         var prKey=""
-        val upstr = kotlin.text.StringBuilder("UPDATE " + tabName + " SET ")
+        var upstr = kotlin.text.StringBuilder("UPDATE " + tabName + " SET ")
         for (q in lst) if (!q.identity && !q.primaryKey) {
             upstr.append(q.name).append(" = ?, ")
 
@@ -105,6 +109,19 @@ class ParametrTable @JvmOverloads constructor(paramTable: String) { //class Anal
         upstr.deleteCharAt(upstr.length - 2)
         upstr.append(" WHERE ${prKey} = ?;")
         updateSql=upstr.toString()
+        //modifi
+        upstr = kotlin.text.StringBuilder("UPDATE " + tabName + " SET ")
+        for (q in paramModifi) upstr.append(q).append(" = ?, ")
+        for (q in BaseItem.beg until lst.size) upstr.append(lst[q].name).append(" = ?, ")
+        upstr.deleteCharAt(upstr.length - 2)
+        upstr.append(" WHERE ${prKey} = ?;")
+        modifiSql=upstr.toString()
+        //change status
+        upstr = kotlin.text.StringBuilder("UPDATE " + tabName + " SET ")
+        for (q in paramModifi) upstr.append(q).append(" = ?, ")
+        upstr.deleteCharAt(upstr.length - 2)
+        upstr.append(" WHERE ${prKey} = ?;")
+        chageStatus=upstr.toString()
         //select
     }//init
 

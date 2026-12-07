@@ -1,7 +1,10 @@
 package ms67i.DAO
 
+import ms67i.DAO.idAuthor
+import ms67i.DAOentity.BaseItem
 import ms67i.DAOentity.LinkDBase
 import ms67i.utilits.nowData
+import ms67i.utilits.secondsNowInt
 import java.sql.*
 import java.io.FileInputStream
 import java.io.IOException
@@ -274,19 +277,56 @@ class ConnectSecDBase {//ConnectSecDBase
         } catch (e: SQLException) { throw kotlin.RuntimeException(e) }
     } //isTable
 
-    fun update(itms: MutableList<LinkDBase>): Int {
+    /**
+     * Изменить статус объекта и дату модификации
+     */
+    fun modifyStatus(itms: MutableList<LinkDBase>): Int {
         if (connect.isClosed) return -4
         val itme=itms.first()
-        val sql =  itme.paramDAO().updateSql
-        val i = itme.paramDAO().countCol+1
-        println(">>>update $i: $sql")
+        val sql =  itme.paramDAO().chageStatus
+//        println(">>>update $sql")
         var rez: Int=0
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
                 for (itm in itms){
-                    getObject(itm,stmt)
-                    stmt.setLong(i,itm.id())
+                    getModifiStatus(itm,stmt)
+                    stmt.addBatch()
+                }
+                rez = stmt.executeBatch().sum()
+            }
+            connect.commit()
+        } catch (e: SQLException) {
+            println("failed:(${e.getSQLState()})>>>${sql}<<<")
+            println(e)
+            connect.rollback()  //откат транзакции
+            return -2
+        } catch (ex: Exception) {
+            println("Connection failed...")
+            println(ex)
+            return -1
+        }
+        return rez
+    }
+
+    /**
+     * Изменение списка элементов в базе с автоматическим заполнением полей
+     * автора и даты модификации. Остальные элементы переписываются,
+     * кроме идентификатора проекта, идентификатора внутри проекта и даты создания.
+     */
+    fun update(itms: MutableList<LinkDBase>): Int {
+        if (connect.isClosed) return -4
+        val itme=itms.first()
+        val sql =  itme.paramDAO().updateSql
+//        println(">>>update $sql")
+        var rez: Int=0
+        try {
+            connect.setAutoCommit(false) // Отключаем автокоммит
+            connect.prepareStatement(sql).use { stmt ->
+                for (itm in itms){
+//                    getObject(itm,stmt)
+//                    stmt.setLong(i,itm.id())
+                    getObjModifi(itm,stmt)
                     stmt.addBatch()
                 }
                 rez = stmt.executeBatch().sum()
@@ -305,7 +345,40 @@ class ConnectSecDBase {//ConnectSecDBase
         return rez
     }//update
 
+    /**
+     * Изменение элемента в базе с автоматическим заполнением полей
+     * автора и даты модификации. Остальные элементы переписываются,
+     * кроме идентификатора проекта, идентификатора внутри проекта и даты создания.
+     */
     fun update(itm: LinkDBase): Int {
+        if (connect.isClosed) return -4
+        val sql =  itm.paramDAO().modifiSql
+//        println(">>>update $sql")
+        var rez: Int=0
+        try {
+            connect.setAutoCommit(false) // Отключаем автокоммит
+            connect.prepareStatement(sql).use { stmt ->
+                getObjModifi(itm,stmt)
+                rez=stmt.executeUpdate()
+            }
+            connect.commit()
+        } catch (e: SQLException) {
+            println("failed:(${e.getSQLState()})>>>${sql}<<<")
+            println(e)
+            connect.rollback()  //откат транзакции
+            return -2
+        } catch (ex: Exception) {
+            println("Connection failed...")
+            println(ex)
+            return -1
+        }
+        return rez
+    }//update
+    /**
+     * Старая версия изменения одного элемента на основе fun getObject
+     * (чистое копирование параметров элемента в базу по идентификатору)
+     */
+    fun updateQ(itm: LinkDBase): Int {
         if (connect.isClosed) return -4
         val sql =  itm.paramDAO().updateSql
         val i = itm.paramDAO().countCol+1
@@ -332,9 +405,36 @@ class ConnectSecDBase {//ConnectSecDBase
         return rez
     }//update
     /**
-     *
+     * Добавление элемента в базу с автоматическим заполнением полей
+     * автора, даты создания и модификации. (Идентификатор генерируется базой)
      */
     fun insert(itm: LinkDBase): Int {
+        if (connect.isClosed) return -4
+        val sql =  itm.paramDAO().insertSql
+//        println("=>>> ${sql}")
+        var rowsCount: Int = -1
+        try {
+            connect.setAutoCommit(false) // Отключаем автокоммит
+            connect.prepareStatement(sql).use { stmt ->
+                rowsCount = getObjCreat(itm,stmt).executeUpdate()
+            }
+            connect.commit()
+        } catch (e: SQLException) {
+            println("failed:(${e.getSQLState()})>>>${sql}<<<")
+            println(e)
+            return -2
+        } catch (ex: Exception) {
+            println("Connection failed...")
+            println(ex)
+            return -1
+        }
+        return rowsCount
+    }
+    /**
+     * Старая версия добавления одного элемента на основе fun getObject
+     * (чистое копирование элемента в базу, кроме идентификатора)
+     */
+    fun insertQ(itm: LinkDBase): Int {
         if (connect.isClosed) return -4
         val sql =  itm.paramDAO().insertSql
 //        println("=>>> ${sql}")
@@ -355,7 +455,11 @@ class ConnectSecDBase {//ConnectSecDBase
             return -1
         }
         return rowsCount
-    }//saveQ
+    }
+    /**
+     * Добавление списка элементов в базу с автоматическим заполнением полей
+     * автора, даты создания и модификации. (Идентификатор генерируется базой)
+     */
     fun insert(itms: MutableList<LinkDBase>): Int{
         if (itms.isEmpty()) return -5
         if (connect.isClosed) return -4
@@ -365,7 +469,7 @@ class ConnectSecDBase {//ConnectSecDBase
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
-                    for (itm in itms) getObject(itm,stmt).addBatch()
+                    for (itm in itms) getObjCreat(itm,stmt).addBatch()
                     rowsCount = stmt.executeBatch().sum()
                 }
             connect.commit()
@@ -477,6 +581,76 @@ private fun getObject(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement
     }//for columns
     return stmt
 }
+
+/**
+ * Взамен getObject с привязкой к структуре и функционалу abstract class BaseItem
+ * Вызывается из fun insert(itm: LinkDBase) стр 358
+ */
+private fun getObjCreat(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement{
+    val data =secondsNowInt()
+    val obj = itm as BaseItem
+    stmt.setInt(1,obj.idPrj)
+    stmt.setInt(2,obj.idInPr)
+    stmt.setInt(3,(obj.status) and 31)
+    stmt.setInt(4,data)
+    stmt.setInt(5,data)
+    stmt.setInt(6,idAuthor)
+    stmt.setInt(7,obj.orderI)
+    for (j in BaseItem.beg until itm.paramDAO().lst.size){
+        val x = itm.get(j)
+        when(x){
+            is String -> stmt.setString(j,x)
+            is Int -> stmt.setInt(j,x)
+//            is Byte -> stmt.setByte(j,x)
+//            is Long -> stmt.setLong(j,x)
+//            is Short -> stmt.setShort(j,x)
+//            is Double -> stmt.setDouble(j,x)
+//            is Float -> stmt.setFloat(j,x)
+//            is Boolean -> stmt.setBoolean(j,x)
+        }//when
+    }//for
+    return stmt
+}//getObjCreat
+
+private fun getObjModifi(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement{
+//    val data =secondsNowInt()
+    val obj = itm as BaseItem
+    stmt.setInt(1,(obj.status) and 31)
+    stmt.setInt(2,secondsNowInt())
+    stmt.setInt(3,idAuthor)
+    stmt.setInt(4,obj.orderI)
+    var i=5
+    val prm = itm.paramDAO()
+    for (j in BaseItem.beg until prm.lst.size){
+        val x = itm.get(j)
+        when(x){
+            is String -> stmt.setString(i,x)
+            is Int -> stmt.setInt(i,x)
+//            is Byte -> stmt.setByte(i,x)
+//            is Long -> stmt.setLong(i,x)
+//            is Short -> stmt.setShort(i,x)
+//            is Double -> stmt.setDouble(i,x)
+//            is Float -> stmt.setFloat(i,x)
+//            is Boolean -> stmt.setBoolean(i,x)
+        }//when
+        i++
+    }//for
+    stmt.setLong(i,obj.get(0) as Long)
+    return stmt
+}//getObjCreat
+/**
+ *
+ */
+private fun getModifiStatus(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement{
+//    val data =secondsNowInt()
+    val obj = itm as BaseItem
+    stmt.setInt(1,(obj.status) and 31)
+    stmt.setInt(2,secondsNowInt())
+    stmt.setInt(3,idAuthor)
+    stmt.setInt(4,obj.orderI)
+    stmt.setLong(5,obj.get(0) as Long)
+    return stmt
+}//getObjCreat
 //--------------------------------------------------
 fun getRecordsByIds(connection: Connection, ids: List<Long>): List<Map<String, Any>> {
     val sql = "SELECT id, name, email FROM users WHERE id IN (${ids.joinToString(",") { "?" }})"

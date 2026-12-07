@@ -2,6 +2,8 @@ package ms67i.DAOentity
 /**
  *  Создан 011226 как базовый класс для всех сущностей, сохраняемых в базе данных
  *  модифицирован 021226
+ *  Статус: фильтр отключен =-1, под удаление = 00ххх (0-7), создана локально = 01ххх (8-15),
+ *  создана внешней 10ххх (16-23), синхронизована 11ххх (24-31)
  */
 import ms67i.DAO.ParametrTable
 
@@ -29,7 +31,7 @@ abstract class BaseItem: LinkDBase {//baseItem
 //    override fun filterName(): String { return "idPrj" }
 //    override fun idName(): String {return "id"}
     override fun id(): Long { return id }
-    override fun filter(): Int {return idPrj }
+//    override fun filter(): Int {return idPrj }
     abstract override fun paramDAO(): ParametrTable
     override fun get(i: Int): Any { //Извлечение параметров из элемента
         return when(i){
@@ -67,12 +69,15 @@ abstract class BaseItem: LinkDBase {//baseItem
         if (idPrj <0 ) return ""
         val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
         if (idInPr > -1) rez.append(" AND idInPr = $idInPr")
-        if (status > -1) rez.append(" AND status = $status")
+//        if (status > -1) rez.append(" AND status = $status")
+        if (status > -1) rez.append(" AND status BETWEEN ${status and 0b11000} AND ${(status and 0b11000)+7}")
 //        if (id > -1) rez.append(" AND id = $id")
         return rez.toString()
     }//sqlSelect
     companion object {
-        val paramBase = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,orderItm:int*n,"
-        val beg=8   //количество занятых позиций для get и set полей объектов
+        const val paramBase = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,orderItm:int*n,"
+        const val beg=8   //количество занятых позиций для get и set полей объектов
+        //параметры для модификации в базовом элементе
+        val paramModifi = listOf("status","modifiData","author","orderItm")
     }//companion object
 }//class BaseItem

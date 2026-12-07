@@ -2,16 +2,30 @@ package ms67i.DAOentity
 
 import ms67i.DAO.ConnectSecDBase
 import ms67i.DAO.inizializSesion
+import ms67i.utilits.RootData
 import ms67i.utilits.nowData
+import ms67i.utilits.nowDataLong
+import ms67i.utilits.secondsNowInt
+import ms67i.utilits.translData
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDate.ofEpochDay
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.TimeZone
+
 
 class BaseItemTest {
     @BeforeEach
     fun setUp() {
-        println(">>> BaseItemTest ${nowData()}")
+        println(">>> BaseItemTest ${nowData()} day ${nowDataLong} > ${secondsNowInt()}")
     }
 
     @AfterEach
@@ -162,5 +176,45 @@ class BaseItemTest {
         println("=${j}")
         conn.close()
     }
+    /**
+     * Отладка работы с датой
+     */
+    @Test
+    fun testK() {
+        println(" 43000==${RootData} day month jear")
+        println("->${translData(RootData+10)}")
+                val begSecund = 1610643835L //2021-01-15T00
+        val x = ofEpochDay(12)//количество дней
+        println(x)
+
+        val startDate = LocalDate.of(2024, 5, 10)
+//        val startInstant = startDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()//81269891 sec
+        val startInstant = startDate.atStartOfDay(ZoneOffset.UTC).toInstant()           //81269963 sec
+        val nowInstant = java.time.Instant.now()
+
+        val duration = Duration.between(startInstant, nowInstant)
+
+        // Только секунды (может быть больше 60, это общее количество секунд)
+        val totalSeconds = duration.toSeconds()
+        println("Всего секунд: $totalSeconds")
+
+        //Если тебе нужно просто «сколько секунд с эпохи Unix (1970) до сейчас»
+        val secondsSinceEpoch = java.time.Instant.now().epochSecond
+        println(secondsSinceEpoch)
+
+    }
+
+fun secondsToDateString(secondsSinceEpoch: Long): String {
+    // 1. Из секунд делаем момент времени (Instant — всегда в UTC)
+    val instant = Instant.ofEpochSecond(secondsSinceEpoch)
+
+    // 2. Превращаем в дату/время в локальном поясе (или укажите свой ZoneId)
+    val localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+
+    // 3. Форматируем в строку
+    val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
+    return localDateTime.format(formatter)
+}
+
 
 }//class BaseItemTest

@@ -71,7 +71,7 @@ class CellErrorQ : LinkDBase {//CellErrorQ
 //    override fun filterName(): String { return "typeError" }
     override fun id(): Long { return (id?:-1) as Long }
 
-    override fun filter(): Int { return typeError }
+//    override fun filter(): Int { return typeError }
     override fun orderSql(): String { return " ORDER BY id " }
     override fun whereSql(): String {
         if (typeError <0 ) return ""
