@@ -1,20 +1,52 @@
 package ms67i.DAOentity
 
 /**
- * Создан 161026
+ * Создан 161026 модифицирован 081226
+ * Описание параметров дуги для взаимодействия с базой данных
  */
-open class KnotDb(
-//    var idPrimTaskGr: Int,//PrimTaskGr-ссылка на базовую работу при преобразовании,
-    //в дальнейшем как логический параметр соблюдения условия (0, -1, 1)
-){
-    var id:         Long=0   //идентификатор дуги (первичный ключ),
-    var idProdj:    Int=-1    //идентификатор проекта для фильтрации
-    var dataCreat:  Long=-1L    //унификация записи через время создания (контроль)
-    var dataChange: Long=-1L   //ссылка на предыдушую запись данной работы
-    var newId:      Long=-1   //ссылка на новую запись для данной работы
-    var idDescr:    Int=-1    //идентификатор работы внутри проекта
-    var parametr:   Int=-1    //свернутые значения status, idPrimTaskGr
-    var idKnot:     Int=-1    //Идентификатор узла, тип узла и ограничения [-/+xxxbb]
-    var earlyTask: Int=-1  //временная ссылка, раннею временную метку (для расчета вперед)
-    var lateTask: Int=-1   //позднею временную метку (для расчета назад)
-}
+import ms67i.DAO.ParametrTable
+import ms67i.utilits.RootData
+/*
+    var id:     Long    //0 уникальный идентификатор дуги (первичный ключ),
+    var idPrj:  Int     //1 идентификатор проекта
+    var idInPr: Int     //2 Идентификатор базовой работы - описания (idDescr: Int - только для ВЕХ)
+    var status: Int     //3 статус (StatusKnot.Active)
+    var create: Int     //4 дату создания
+    var modifi: Int     //5 дату ключевых изменений (включая статус)
+    var author: Int     //6 крайнего автора
+    var order:  Int     //7 принудительная сортировка (порядковый номер узла в списке))
+    параметры: 1) idPrimTaskGr-повторно расчитываю при восстановлении (параметр соблюдения условия (0, -1, 1))
+    2) constDataPrm и constDataSec нахожу из базовой работы-описания по идентификатору idInPr
+ */
+class KnotDb :BaseItem(){
+
+    var earlyTask:  Int=RootData    //8 временная ссылка, раннею временную метку (для расчета вперед)
+    var lateTask:   Int=RootData    //9 позднею временную метку (для расчета назад)
+    companion object val parametrDAO =
+        ParametrTable("KnotDbSim${paramBase}earlyTask:int*n,lateTask:int*n")
+
+    override fun paramDAO(): ParametrTable { return parametrDAO }
+    override fun newItm(): LinkDBase { return KnotDb() }
+
+    override fun get(i: Int): Any {
+        return if (i<beg) super.get(i) else when (i) {
+            beg   -> earlyTask
+            beg+1 -> lateTask
+//            beg+2 -> dataDat
+            else  -> -3
+        }
+    }
+    override fun set(i: Int, itm: Any) {
+        if (i<beg) super.set(i, itm) else when (i) {
+            beg   -> earlyTask = itm as Int
+            beg+1 -> lateTask = itm as Int
+//            beg+2 -> dataDat = itm as Int
+            else  -> return
+        }
+    }
+    override fun toString(): String {
+        return super.toString()+"" +
+                "\nKnotDb(earlyTask=$earlyTask, lateTask=$lateTask )"
+    }
+    override val begTime=8 //порядковый номер первого динамического параметра
+}//class KnotDb

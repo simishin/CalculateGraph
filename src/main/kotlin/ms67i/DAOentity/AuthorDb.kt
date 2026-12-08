@@ -16,7 +16,8 @@ import ms67i.DAO.ParametrTable
 class AuthorDb() : BaseItem() {//AuthorDb
     var name: String = ""       //7 псевдоним
     var descript: String = ""   //8 описание
-    companion object val parametrDAO = ParametrTable("AuthorDbSim${paramBase}name:varchar032*n,descript:varchar0101*n")
+    companion object val parametrDAO =
+        ParametrTable("AuthorDbSim${paramBase}name:varchar032*n,descript:varchar0101*n")
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return AuthorDb() }
@@ -38,7 +39,6 @@ class AuthorDb() : BaseItem() {//AuthorDb
     }
 
     override fun toString(): String {
-//        parametrDAO.print()
         return super.toString()+ "\nAuthorDb(name='$name', descript='$descript')"
     }
 

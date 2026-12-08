@@ -51,6 +51,6 @@ data class TaskDescript(
 //    var dataExtLtSt:Int=0,   //46 (*)External Late Start ---
     var freeFloat: Int=-1,    //для тестирования
 //    val lstParam: List<ParametrTask> = ArrayList<ParametrTask>(),//список работ
-    var predId: Int=-1,//дентификатор узла начала внутри проекта (для восстановления связей)
+    var predId: Int=-1,//идентификатор узла начала внутри проекта (для восстановления связей)
     var succId: Int=-1,//идентификатор узла окончания внутри проекта (для восстановления связей)
 )//TaskDscript

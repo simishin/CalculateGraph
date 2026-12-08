@@ -1,55 +1,47 @@
 package ms67i.DAOentity
 
-import jakarta.persistence.*
 
 /**
- * Текстовые сообщения с привязкой к проектам и критерию объекта проекта
- * Создан 161026
+ * Текстовые описания элементов проекта и критериев объектов
+ * Создан 161026. Переделан 071226.
  */
-@Entity
-@Table(name = "graph_title")
-open class TitleDb(
-)  {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long = 0   //идентификатор дуги (первичный ключ)
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
-    @Column( length=253, nullable=false )
-    open var name: String = ""
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
-    @Column( nullable=false )
-    open var idProdj: Int = 0  //идентификатор проекта для фильтрации
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
-    @Column( nullable=false )
-    open var idTitle: Int = 0
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
-//    @CreationTimestamp
-//    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="created_time", nullable=false)
-    open var dataCreat: Long = 0//унификация записи через время создания (контроль)
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
-    @Column( nullable=false )
-    open var oldId: Long = 0
-        //ссылка на предыдушую запись данной работы
-//        get() = field
-//        set(value) {
-//            field = value
-//        }
+import ms67i.DAO.ParametrTable
+/*
+    var id:     Long    //0 уникальный идентификатор
+    var idPrj:  Int     //1 идентификатор проекта
+    var idInPr: Int     //2 идентификатор внутри проекта, основной для сортировки
+    var status: Int     //3 статус
+    var create: Int     //4 дату создания
+    var modifi: Int     //5 дату ключевых изменений (включая статус)
+    var author: Int     //6 крайнего автора
+    var order:  Int     //7 принудительная сортировка
+ */
+class TitleDb()  : BaseItem() {//AuthorDb
+var name: String = ""       //7 псевдоним
+    var descript: String = ""   //8 описание
+    companion object val parametrDAO =
+        ParametrTable("TitleDbSim${paramBase}name:varchar032*n,descript:varchar0101*n")
 
+    override fun paramDAO(): ParametrTable { return parametrDAO }
+    override fun newItm(): LinkDBase { return TitleDb() }
 
-}
+    override fun get(i: Int): Any {
+        return if (i<beg) super.get(i) else when (i) {
+            beg   -> name
+            beg+1 -> descript
+            else  -> -3
+        }
+    }
+
+    override fun set(i: Int, itm: Any) {
+        if (i<beg) super.set(i, itm) else when (i) {
+            beg   -> name = itm as String
+            beg+1 -> descript = itm as String
+            else  -> return
+        }
+    }
+
+    override fun toString(): String {
+        return super.toString()+ "\nTitleDb(name='$name', descript='$descript')"
+    }
+}//class TitleDb

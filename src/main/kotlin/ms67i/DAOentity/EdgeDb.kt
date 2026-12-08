@@ -1,46 +1,53 @@
 package ms67i.DAOentity
 
-//import ms67i.DAO.LocalDateBases
-//import ms67i.DAO.LocalDateBases.dataBaseTableEdge
+/**
+ * Описание параметров дуги для взаимодействия с базой данных
+ * Создан xx1026 модифицирован 081226
+ */
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Primavera.ConstraintTypEnm
 import ms67i.Primavera.StatusEnm
 import ms67i.Primavera.TskTypEnm
-import ms67i.utilits.DateTim
-
-
-open class EdgeDb(){
-    var id:         Long=0  //идентификатор дуги (первичный ключ),
-    var idProdj:    Int=-1  //идентификатор проекта для фильтрации
-    var dataCreat:  Long=0  //унификация записи через время создания (контроль)
-    var nameId:     Long=-1 //ссылка на строку текстового идентификатора работы
-    var titulId:    Long=-1 //ссылка на строку наименования работы
-    var oldId:      Long=-1 //ссылка на предыдушую запись данной работы
-    var idWB:       Int=-1  //3 WBS Code работы внутри проекта
-    var idDescr:    Int=-1  //идентификатор работы внутри проекта
-    var dataChange: Long=0  //ссылка на новую запись для данной работы
-    var idSubPrj:   Int=-1  //ссылка на суб проект декомпозиции данной работы
-    var idSubWBS:   Int=-1  //ссылка на суб WBS декомпозиции данной работы
-    var parametr:   Int=0   //свернутые значения status, type, constType, duratiType
-    var predId:     Int=-1  //дентификатор узла начала внутри проекта (для восстановления связей)
-    var succId:     Int=-1  //идентификатор узла окончания внутри проекта (для восстановления связей)
-    var idEdgeRoot: Int=-1  //НЕ УДАЛЯТЬ ссылка для преобразования PrimConvert.initListRelationGrN() 187,188,405,*******************
-    var resourceId: Int=-1  //30 (*)Resource ID
-    var durationAct:Int=0   //25 (*)Actual Duration(h)
-    var durationOrg:Int=0   //8 Original Duration(h)
-    var durationRem:Int=0   //9 Remaining Duration(h)
-    var calendar:   Int=0   //7 Calendar *****
-    var dataConsPrm:Int=-1  //10 Primary Constraint Date
-    var dataConsSec:Int=-1  //11 Secondary Constraint Date
-    var dataActStr: Int=-1  //13  Actual Start
-    var dataActFin: Int=-1  //14 Actual Finish
-    var dataEarlSt: Int=0   //17 (*)Early Finish
-    var dataEarlFn: Int=0   //18 (*)Early Start
-    var dataLateSt: Int=0   //19 (*)Late Finish
-    var dataLateFn: Int=0   //20 (*)Late Start
-    var dataPlanFn: Int=0   //41 (*)Planned Finish
-    var dataPlanSt: Int=0   //42 (*)Planned Start
-    var freeFloat:  Int=-1  //для тестирования
+import ms67i.DAO.ParametrTable
+import ms67i.utilits.RootData
+import kotlin.Int
+/*
+    var id:     Long    //0 уникальный идентификатор
+    var idPrj:  Int     //1 идентификатор проекта (idProdj)
+    var idInPr: Int     //2 идентификатор внутри проекта (id class EdgeTask идентификатор работы внутри проекта)
+    var status: Int     //3 статус (Статус проекта, с указанием наличия условных цепочек)
+    var create: Int     //4 дату создания
+    var modifi: Int     //5 дату ключевых изменений (включая статус) (Временная точка пересчета проекта)
+    var author: Int     //6 крайнего автора
+    var order:  Int     //7 принудительная сортировка (idDescr ссылка на базовый Task r=порядковый номер в списке)
+ */
+class EdgeDb: BaseItem(){
+    var name:       String = ""   //8 псевдоним (идентификатор дуги описания проекта (глобальный))
+    var descript:   String = ""   //9 описание
+    var idWB:       Int=-1  //10 3 WBS Code работы внутри проекта
+    var idSubPrj:   Int=-1  //11 ссылка на суб проект декомпозиции данной работы
+    var idSubWBS:   Int=-1  //12 ссылка на суб WBS декомпозиции данной работы
+    var parametr:   Int=0   //13 свернутые значения status, type, constType, duratiType
+    var predId:     Int=-1  //14 идентификатор узла начала внутри проекта (для восстановления связей)
+    var succId:     Int=-1  //15 идентификатор узла окончания внутри проекта (для восстановления связей)
+    var idEdgeRoot: Int=-1  //16 ссылка логическую - дугу, которая декомпозирована
+    //16 НЕ УДАЛЯТЬ ссылка для преобразования PrimConvert.initListRelationGrN() 187,188,405,***
+    var resourceId: Int=-1  //17 30 (*)Resource ID
+    var durationAct:Int=0   //18 25 (*)Actual Duration(h)
+    var durationOrg:Int=0   //19 8 Original Duration(h)
+    var durationRem:Int=0   //20 9 Remaining Duration(h)
+    var calendar:   Int=0   //21 7 Calendar *****
+    var dataConsPrm:Int=RootData  //22 10 Primary Constraint Date
+    var dataConsSec:Int=RootData  //23 11 Secondary Constraint Date
+    var dataActStr: Int=RootData  //24 13  Actual Start
+    var dataActFin: Int=RootData  //25 14 Actual Finish
+    var dataEarlSt: Int=RootData  //26 17 (*)Early Finish
+    var dataEarlFn: Int=RootData  //27 18 (*)Early Start
+    var dataLateSt: Int=RootData  //28 19 (*)Late Finish
+    var dataLateFn: Int=RootData  //29 20 (*)Late Start
+    var dataPlanFn: Int=RootData  //30 41 (*)Planned Finish
+    var dataPlanSt: Int=RootData  //31 42 (*)Planned Start
+    var freeFloat:  Int=-1  //32 для тестирования
 
 
     companion object {
@@ -65,18 +72,18 @@ open class EdgeDb(){
             return parametr and 3
         }
 
-        fun create(idNewProdject: Int, descr: TaskDescript):EdgeDb{
+        fun create(idNewProdject: Int, edgeTaskId: Int, descr: TaskDescript):EdgeDb{
             val rez = EdgeDb()
-//            rez.id =  LocalDateBases.newIdDataBaseTableEdge()//id
-            rez.idProdj = idNewProdject//idProdj
-            rez.dataCreat = DateTim.nowDataLong//dataCreat
-//            rez.nameId = -1//nameId
-//            rez.titulId = -1//titulId
-//            rez.oldId = -1//oldId
-            rez.idDescr = descr.idDescr//idDescr
-            rez.dataChange = DateTim.nowDataLong//dataChange
-//            rez.idSubPrj = -1
-//            rez.idSubWBS = -1
+            rez.id=-1
+            rez.idPrj=idNewProdject
+            rez.idInPr=edgeTaskId
+            rez.status=descr.status.ordinal
+            rez.orderI=descr.idDescr // ---------------
+            rez.name=descr.actId
+            rez.descript=descr.taskName
+            rez.idWB=descr.wbsId
+            rez.idSubPrj = -1
+            rez.idSubWBS = -1
             rez.parametr= parametrFrom(descr.status, descr.type, descr.constType, descr.duratiType)
             rez.predId = descr.predId
             rez.succId = descr.succId
@@ -98,5 +105,82 @@ open class EdgeDb(){
             rez.freeFloat = descr.freeFloat
             return rez
         }//creat
-    }//companion object
-}
+
+     val parametrDAO =
+        ParametrTable("EdgeDbSim${paramBase}name:varchar032*n,descript:varchar0253*n," +
+                "idWB:int*n,idSubPrj:int*n,idSubWBS:int*n,parametr:int*n,predId:int*n,succId:int*n," +
+                "idEdgeRoot:int*n,resourceId:int*n,durationAct:int*n,durationOrg:int*n,durationRem:int*n," +
+                "calendar:int*n,dataConsPrm:int*n,dataConsSec:int*n,dataActStr:int*n,dataActFin:int*n," +
+                "dataEarlSt:int*n,dataEarlFn:int*n,dataLateSt:int*n,dataLateFn:int*n," +
+                "dataPlanFn:int*n,dataPlanSt:int*n,freeFloat:int*n")
+}//companion object
+    override fun paramDAO(): ParametrTable { return parametrDAO }
+    override fun newItm(): LinkDBase { return EdgeDb() }
+
+    override fun get(i: Int): Any {
+        return if (i<beg) super.get(i) else when (i) {
+            beg   -> name        //8
+            beg+1 -> descript    //9
+            beg+2 -> idWB        //10 3 WBS Code работы внутри проекта
+            beg+3 -> idSubPrj    //11 ссылка на суб проект декомпозиции данной работы
+            beg+4 -> idSubWBS    //12 ссылка на суб WBS декомпозиции данной работы
+            beg+5 -> parametr    //13 свернутые значения status, type, constType, duratiType
+            beg+6 -> predId      //14 идентификатор узла начала внутри проекта (для восстановления связей)
+            beg+7 -> succId      //15 идентификатор узла окончания внутри проекта (для восстановления связей)
+            beg+8 -> idEdgeRoot  //16 НЕ УДАЛЯТЬ ссылка для преобразования PrimConvert.initListRelationGrN() 187,188,405,*******************
+            beg+9 -> resourceId  //17 30 (*)Resource ID
+            beg+10-> durationAct //18 25 (*)Actual Duration(h)
+            beg+11-> durationOrg //19 8 Original Duration(h)
+            beg+12-> durationRem //20 9 Remaining Duration(h)
+            beg+13-> calendar    //21 7 Calendar *****
+            beg+14-> dataConsPrm //22 10 Primary Constraint Date
+            beg+15-> dataConsSec //23 11 Secondary Constraint Date
+            beg+16-> dataActStr  //24 13  Actual Start
+            beg+17-> dataActFin  //25 14 Actual Finish
+            beg+18-> dataEarlSt  //26 17 (*)Early Finish
+            beg+19-> dataEarlFn  //27 18 (*)Early Start
+            beg+20-> dataLateSt  //28 19 (*)Late Finish
+            beg+21-> dataLateFn  //29 20 (*)Late Start
+            beg+22-> dataPlanFn  //30 41 (*)Planned Finish
+            beg+23-> dataPlanSt  //31 42 (*)Planned Start
+            beg+24-> freeFloat   //32 для тестирования
+            else  -> -3
+        }
+    }
+    override fun set(i: Int, itm: Any) {
+        if (i<beg) super.set(i, itm) else when (i) {
+            beg   -> name       = itm as String//8
+            beg+1 -> descript   = itm as String//9
+            beg+2 -> idWB       = itm as Int   //10 3 WBS Code работы внутри проекта
+            beg+3 -> idSubPrj   = itm as Int   //11  ссылка на суб проект декомпозиции данной работы
+            beg+4 -> idSubWBS   = itm as Int   //12  ссылка на суб WBS декомпозиции данной работы
+            beg+5 -> parametr   = itm as Int   //13  свернутые значения status, type, constType, duratiType
+            beg+6 -> predId     = itm as Int   //14  дентификатор узла начала внутри проекта (для восстановления связей)
+            beg+7 -> succId     = itm as Int   //15  идентификатор узла окончания внутри проекта (для восстановления связей)
+            beg+8 -> idEdgeRoot = itm as Int   //16 НЕ УДАЛЯТЬ ссылка для преобразования PrimConvert.initListRelationGrN() 187,188,405,*******************
+            beg+9 -> resourceId = itm as Int   //17 30 (*)Resource ID
+            beg+10-> durationAct= itm as Int   //18 25 (*)Actual Duration(h)
+            beg+11-> durationOrg= itm as Int   //19 8 Original Duration(h)
+            beg+12-> durationRem= itm as Int   //20 9 Remaining Duration(h)
+            beg+13-> calendar   = itm as Int   //21 7 Calendar *****
+            beg+14-> dataConsPrm= itm as Int   //22 10 Primary Constraint Date
+            beg+15-> dataConsSec= itm as Int   //23 11 Secondary Constraint Date
+            beg+16-> dataActStr = itm as Int   //24 13  Actual Start
+            beg+17-> dataActFin = itm as Int   //25 14 Actual Finish
+            beg+18-> dataEarlSt = itm as Int   //26 17 (*)Early Finish
+            beg+19-> dataEarlFn = itm as Int   //27 18 (*)Early Start
+            beg+20-> dataLateSt = itm as Int   //28 19 (*)Late Finish
+            beg+21-> dataLateFn = itm as Int   //29 20 (*)Late Start
+            beg+22-> dataPlanFn = itm as Int   //30 41 (*)Planned Finish
+            beg+23-> dataPlanSt = itm as Int   //31 42 (*)Planned Start
+            beg+24-> freeFloat  = itm as Int   //32 для тестирования
+            else  -> return
+        }
+    }
+    override fun toString(): String {
+        return super.toString()+ "\n" +
+//                "EdgeDb(name='$name', descript='$descript' DD=$dataDat)" +
+                ""
+    }
+    override val begTime=18 //порядковый номер первого динамического параметра
+}//class EdgeDb
