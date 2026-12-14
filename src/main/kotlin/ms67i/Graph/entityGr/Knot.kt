@@ -25,13 +25,13 @@ import ms67i.utilits.IdFieldObj
  * -1 для не имеющих ограничения, 0 ограничение нарушено, 1 ограничение соблюдено
  */
 open class Knot(
-    var id: Int, //Идентификатор узла, тип узла и ограничения [-/+xxxbb]
+    var id: Int, //дублирует порядковый номер в списке
     val idDescr: Int,//Идентификатор базовой работы (только для ВЕХ)
     var idPrimTaskGr: Int,//PrimTaskGr-ссылка на базовую работу при преобразовании,
     //в дальнейшем как логический параметр соблюдения условия (0, -1, 1)
     var constDataPrm:Int,//абсолютная дата ограничения (ранняя)
     var constDataSec:Int,//абсолютная дата ограничения (поздняя)
-    var status: StatusKnot = StatusKnot.Active,
+    var status: StatusKnot = StatusKnot.Active,// тип узла и ограничения
     var earlyTask: Int=-1,//временная ссылка, раннею временную метку (для расчета вперед)
     var lateTask: Int=-1,//позднею временную метку (для расчета назад)
 ): IdFieldObj {

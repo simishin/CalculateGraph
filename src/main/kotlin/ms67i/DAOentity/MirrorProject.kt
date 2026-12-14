@@ -7,9 +7,9 @@ import ms67i.DAO.ParametrTable
  */
 /*
     var id:     Long    //0 уникальный идентификатор
-    var idPrj:  Int     //1 идентификатор проекта утвержденный
-    var idInPr: Int     //2 локальный идентификатор проекта
-    var status: Int     //3 статус
+    var idPrj:  Int     //1 внешний согласованный идентификатор
+    var idInPr: Int     //2 смещение идентификаторов работ
+    var status: Int     //3 статус - показывает актовно ли данное зеркало
     var create: Int     //4 дату создания
     var modifi: Int     //5 дату ключевых изменений (включая статус)
     var author: Int     //6 крайнего автора

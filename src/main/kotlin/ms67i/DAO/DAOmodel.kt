@@ -1,16 +1,52 @@
 package ms67i.DAO
-
+/**
+ * Пакет предназначен для операций с базой данных:
+ * 1) Проверка существования таблиц
+ * 2) определение идентификатора текущего "автора"
+ * 3) сохранение проекта в базу данных (class ProdjectR -> EdgeTask, Knot )
+ * 4) извлечение проекта из базы данных
+ * 5) нахождение свободных идентификаторов сущностей текущего проекта (fun whatIdDb)
+ * 6) хранение опретиной информации: Идентификатор текущего проекта (), идентификатор автора (idAuthor),
+ *  количество дней до текущей даты (nowDate) и свободные идентификаторы всех таблиц.
+ * 7) хранение списков для оперативного доступа: копия списка проектов class ProjectDb,
+ * текущий проект class ProdjectR со списками EdgeTask, Knot и проекты (ProdjectR) для оперативного переключения, интеграции
+ */
 import ms67i.DAOentity.AuthorDb
 import ms67i.DAOentity.BaseItem
 import ms67i.DAOentity.EdgeDb
+import ms67i.DAOentity.ErrorPrnt
+import ms67i.DAOentity.KnotDb
 import ms67i.DAOentity.LinkDBase
+import ms67i.DAOentity.MirrorProject
 import ms67i.DAOentity.ProjectDb
+import ms67i.DAOentity.SynchronizationStatus
+import ms67i.DAOentity.TitleDb
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Primavera.ConstraintTypEnm
 import ms67i.Primavera.StatusEnm
 import ms67i.Primavera.TskTypEnm
 import ms67i.utilits.nowData
+
+/**
+ * Глобальные константы настройки приложения
+ */
+const val mirrorCountMAX=12 //Кочество зеркал
+const val MAXidLength= 32   //Максимальная длинна идентификатора
+/**
+ * Список известных зеркал
+ */
+val lstMirror: MutableList<LinkDBase> = mutableListOf(MirrorProject())
+val lstProject: MutableList<LinkDBase> = mutableListOf(ProjectDb())
+var offcetMirror:Int = 0    //Смещение идентификаторов работ внутри проекта привязанных к зеркалу проекта
+/**
+ * Взаимодействие графа в оперативной памяти с базой данных. Верхний уровень
+ * Создан 161026
+ */
+val nowDate = nowData() //текущая дата в формате числа дней от 1700 года (формат xlsx)
+var idAuthor: Int=-1    //идентификатор логина пользователя для записи в базу данных
+var idNewProdject = 0
+
 
 /**
  * Инициализация приложения:
@@ -21,6 +57,7 @@ import ms67i.utilits.nowData
  * 3) Проверка таблицы дуг (EdgeDbSim)
  * 4) Проверка таблицы узлов (KnotDbSim)
  * 5) Проверка таблицы описания (TitleDbSim)
+ * 6) Проверяем таблицу зеркал (MirrorProjectSim)
  */
 fun inizializSesion(test: String=""): ConnectSecDBase {
     idAuthor=0
@@ -50,6 +87,7 @@ fun inizializSesion(test: String=""): ConnectSecDBase {
             idAuthor = if (itm.author>idAuthor) itm.author+1 else idAuthor
         }
     }
+    //если автор не найден, то создаю запись о нем в базе
     if (isAutor) {
         x.idPrj = 0
         x.idInPr = 0
@@ -63,48 +101,29 @@ fun inizializSesion(test: String=""): ConnectSecDBase {
         val y = conn.insert(x)
         if (y != 1) println("Error insert Author to base ($y)")
     }
-    println("=== idAuthor: $idAuthor")
+    ErrorPrnt.NORMAL.prn("=== idAuthor: $idAuthor")
+    //Проверка таблицы (MirrorProjectSim) зеркал
+    val countMirr = conn.testTable(lstMirror)
+    ErrorPrnt.NORMAL.prn("countMirr = $countMirr")
     //Проверка таблицы (ProjectDbSim) проектов
-    val p = ProjectDb()
-    val lstPrj: MutableList<LinkDBase> = mutableListOf(p)
-    val istabPrj= conn.isTable(x.parametrDAO)
-//    var isAutor=true
-    if (istabPrj==0){  //не коорректная структура таблицы
-        println("Error structure table <ProjectDbSim> in to base ")
-        return conn
-    }
-    if (istabPrj<0) { //таблицы не существует
-        println("--- Create first User ---")
-        conn.createTable(p.parametrDAO, false)
-    } else {    //таблица существует и соответствует
-        val y =conn.read(lstPrj)
-        for (itm in lstPrj){
-//            val x = itm as AuthorDb
-//            if (x.name.equals(user,false)) {
-//                idAuthor= x.author
-//                isAutor=false
-//                break
-//            }
-//            idAuthor = if (itm.author>idAuthor) itm.author+1 else idAuthor
-        }
-    }
+    val countPrj = conn.testTable(lstProject)
+    ErrorPrnt.NORMAL.prn("countPrj = $countPrj")
     //Проверка таблицы дуг (EdgeDbSim)
-
+    val lstEdge: MutableList<LinkDBase> = mutableListOf(EdgeDb())
+    val countEdge = conn.testTable(lstEdge,false)
+    ErrorPrnt.NORMAL.prn("countEdge = $countEdge")
     //Проверка таблицы узлов (KnotDbSim)
-
+    val lstKnot: MutableList<LinkDBase> = mutableListOf(KnotDb())
+    val countKnot = conn.testTable(lstKnot,false)
+    ErrorPrnt.NORMAL.prn("countEdge = $countKnot")
     //Проверка таблицы описания (TitleDbSim)
-
+    val lstTitl: MutableList<LinkDBase> = mutableListOf(TitleDb())
+    val countTitl = conn.testTable(lstTitl,false)
+    ErrorPrnt.NORMAL.prn("countEdge = $countTitl")
     return conn
 }//inizializSesion
 
 
-/**
- * Взаимодействие графа в оперативной памяти с базой данных. Верхний уровень
- * Создан 161026
- */
-val nowDate = nowData() //текущая дата в формате числа дней от 1700 года (формат xlsx)
-var idAuthor: Int=-1    //идентификатор логина пользователя для записи в базу данных
-var idNewProdject = 0
 //--------------------------------------------------------
 fun findNewLocalId(id: Int): Int{
 //    if (dataBaseTableProdject.isEmpty()) return 0
@@ -138,7 +157,7 @@ fun ProdjectR.saveNewProdject(idPrj: Int=0): Long{
     //проверяю и при необходимости создаю первую дугу.
 //    val idEdgeDb = EdgeDb.find(descr.idProdj,descr.idDescr)
     //создаю дугу для нового проекта
-    val EdgeDb= EdgeDb.create(idNewProdject,descr)
+//    val EdgeDb= EdgeDb.create(idNewProdject,descr)
     //создаю объект проекта
 //    val itm = ProdjectDb(-1, DateTim.nowDataLong,
 //        idNewProdject,idPrj,
@@ -150,8 +169,45 @@ fun ProdjectR.saveNewProdject(idPrj: Int=0): Long{
  * Сохранение в базе данных созданного или отредактированного проекта
  */
 fun ProdjectR.saveProjectToDb(): Boolean{
+
     return true
 }//saveProjectToDb
+/**
+ * Сохранение в базе Созданного проекта
+ * 1) получение идентификатора из списка свободных
+ * 2) сохранение параметров проекта
+ * 3) сохранение узлов со списком подстановок
+ * 4) сохранение дуг с описанием и подмененными идентификаторами узлов
+ * 5)
+ */
+fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
+    //получение идентификатора из списка свободных
+    if (lstProject.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY
+    idNewProdject=-1
+    for (i in lstProject)
+        if ((i as ProjectDb).mirrorStatus[0]== SynchronizationStatus.approved_not_used.ch){
+            idNewProdject=i.idInPr
+            break
+        }
+    if (idNewProdject<0) return ErrorPrnt.NO_FREE_IDENTIFIER
+    val prj = ProjectDb()
+    prj.idInPr=idNewProdject
+    prj.idPrj=rootPrj
+    prj.status=this.descr.status.ordinal
+    prj.name=this.descr.actId
+    prj.descript=this.descr.taskName
+    prj.calendarPr=this.descr.calendar
+    prj.mirrorAuthor=0  //0=локально созданный
+    prj.dataDat=this.descr.dataEarlSt
+    prj.mirrorStatus= SynchronizationStatus.approved_used_begin_updating_project.ch+
+            prj.mirrorStatus.substring(1)
+    val conn = ConnectSecDBase()
+    conn.insert(prj)    //сохранили в базе данных
+
+    conn.close()
+    return ErrorPrnt.NORMAL
+}
+
 /**
  * Загрузка в оперативную память проекта из базы данных
  */
@@ -171,7 +227,10 @@ fun loadProjectFromDb(idPrj: Int=0): ProdjectR? {
 
 /**
  * Универсальная функция определения первого свободного идентификатора объекта в списке
- * использует интерфейс IdFieldObj
+ * использует интерфейс LinkDBase
+ * Учитываю, что список сформирован с фильтром на идентификатор проекта
+ * Статус не учитывается так, как в любой момент может поменяться
+ * и идентификатор должен быть зарезервирован.
  */
 fun whatIdDb(lst: List<LinkDBase>, id: Int = lst.size): Int {
     var i = id - 1

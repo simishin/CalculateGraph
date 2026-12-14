@@ -84,7 +84,7 @@ class CellErrorQ : LinkDBase {//CellErrorQ
 
     companion object{
         private val paramTable="CellError,id:int*ip,objToString:varchar0101,typeError:int";
-        val parametrDAO = ParametrTable(paramTable)
+        var parametrDAO = ParametrTable(paramTable)
     }
 }
 

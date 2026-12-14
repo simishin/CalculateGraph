@@ -2,6 +2,7 @@ package ms67i.DAOentity
 /**
  *  Создан 021226 как сущностей Авторов записей, сохраняемых в базе данных
  */
+import ms67i.DAO.MAXidLength
 import ms67i.DAO.ParametrTable
 /*
     var id:     Long    //0 уникальный идентификатор
@@ -17,7 +18,7 @@ class AuthorDb() : BaseItem() {//AuthorDb
     var name: String = ""       //7 псевдоним
     var descript: String = ""   //8 описание
     companion object val parametrDAO =
-        ParametrTable("AuthorDbSim${paramBase}name:varchar032*n,descript:varchar0101*n")
+        ParametrTable("AuthorDbSim${paramBase}name:varchar0${MAXidLength}*n,descript:varchar0101*n")
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return AuthorDb() }

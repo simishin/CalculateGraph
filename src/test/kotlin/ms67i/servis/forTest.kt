@@ -108,7 +108,7 @@ fun ProdjectR.addKnot(id: Int,
  * Расширение функционала класса Knot в части печати параметров объекта класса
  */
 fun Knot.printG(d: Int=0){
-    println( "%2d: (%2d) %6s [%2d] %5d %5d  %5d %5d #%3d".format(
+    println( "%2d (%2d) %6s [%2d] %5d %5d  %5d %5d #%3d".format(
         id,idDescr,status.name,earlyTask,constDataPrm-d,constDataSec-d,earlyTask-d,lateTask-d,idPrimTaskGr))
 }
 fun ProdjectR.prnEdge(): Int {
@@ -130,12 +130,13 @@ fun ProdjectR.prnEdge(): Int {
 fun ProdjectR.prnKnot(): Int {
     val lst= lstKnot
     val nowData= nowData()
-    println("Knot-R- ($nowData) " +
+    println("---Knot-R- ($nowData) " +
             "= ${lst.size}*\n" +
             "id:(idDescr) status [earlyTask] constDataPrm constDataSec \n" +
             "earlyTask lateTask # idPrimTaskGr (now: ${nowData()})")
     for (i: Int in lst.indices){
         val e = lst[i]
+        print("$i:\t ")
         e.printG()
     }
     return lst.size

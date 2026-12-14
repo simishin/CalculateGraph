@@ -5,7 +5,7 @@ import java.sql.SQLException
 
 /**
  * Создан 111226 как единая система вывода диагностических
- * ссобщений при работе с базой данных
+ * сообщений при работе с базой данных
  */
 enum class ErrorPrnt {
     NORMAL{ //0
@@ -55,6 +55,10 @@ enum class ErrorPrnt {
     LIST_IS_EMPTY{//11
         override fun prn(x: Any, s: String): Int{
         println("List isEmpty:(${x}) $s");
+        return -ordinal; }},
+    NO_FREE_IDENTIFIER{//12
+    override fun prn(x: Any, s: String): Int{
+        println("no free identifier:(${x}) $s");
         return -ordinal; }};
     abstract fun prn(x: Any ="", s: String=""): Int
     fun cod(): Int{ return -ordinal}

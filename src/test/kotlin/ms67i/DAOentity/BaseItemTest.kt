@@ -1,6 +1,7 @@
 package ms67i.DAOentity
 
 import ms67i.DAO.ConnectSecDBase
+import ms67i.DAO.ParametrTable
 import ms67i.DAO.inizializSesion
 import ms67i.utilits.RootData
 import ms67i.utilits.nowData
@@ -31,6 +32,35 @@ class BaseItemTest {
     @AfterEach
     fun tearDown() {
         println(">>> BaseItemTest >>>")
+    }
+    @Test
+    /**
+     * Проверка проверки таблицы
+     */
+    fun test0() {
+        val conn = ConnectSecDBase()
+
+        val paramTable="CellError,id:int*ip,objToString:varchar0101,typeError:int";
+        var b = ParametrTable("CellErrorZ,id:int*ip,objToString:varchar0101,typeError:int")
+        assertEquals(-8,conn.isTable(b))//TABLE_NOT_FOUND
+        b = ParametrTable("CellError,id:int*ip,objToStringZ:varchar0101,typeError:int")
+        assertEquals(-9,conn.isTable(b))//TRUCTURE_TABLE_ERROR objToString-varchar (101)
+        b = ParametrTable("CellError,id:int*i,objToString:varchar0101,typeError:int")
+        assertEquals(-9,conn.isTable(b))//TRUCTURE_TABLE_ERROR Primary Key Column: id NOT found
+        b = ParametrTable("CellError,id:int*ip,objToString:varchar0101")
+        assertEquals(-9,conn.isTable(b))//TRUCTURE_TABLE_ERROR Smol parameter Table
+        b = ParametrTable("CellError,id:int*ip,objToString:varchar0101,typeError:int,as:int")
+        assertEquals(-9,conn.isTable(b))//STRUCTURE_TABLE_ERROR More parameter Table
+        b = ParametrTable("CellError,id:int*ip,objToString:varchar0101,typeError:int")
+        assertEquals(1,conn.isTable(b))
+//        b.tabName=""
+        b = ParametrTable(",id:int*ip,objToString:varchar0101,typeError:int")
+        assertEquals(-7,conn.isTable(b)) //Table name isEmpty:()
+        val x = AuthorDb()
+        val l: MutableList<LinkDBase> = mutableListOf(x)
+        val y =conn.isTable(l)
+
+        println("==$y")
     }
     /**
      * Проверка элемента на функциональность методов
@@ -201,6 +231,10 @@ class BaseItemTest {
         //Если тебе нужно просто «сколько секунд с эпохи Unix (1970) до сейчас»
         val secondsSinceEpoch = java.time.Instant.now().epochSecond
         println(secondsSinceEpoch)
+
+        val obj = ProjectDb()
+        val name = obj::class.simpleName
+        println("!!!---${name}")
 
     }
 
