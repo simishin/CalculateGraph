@@ -28,6 +28,9 @@ import org.junit.jupiter.api.Test
  */
 
 class PrimConvertToFSTest {
+    /**
+     * Проверка связей графика (Половинчатое преобразование)
+     */
     @Test
     fun PrimConvertTest_A(){
     //только создание работ без зависимостей

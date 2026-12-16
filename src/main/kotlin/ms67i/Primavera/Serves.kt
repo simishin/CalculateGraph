@@ -204,6 +204,7 @@ enum class StatusKnot(val isFinish: Boolean){
     Finish(true), //5 выполнен без ограничений
     FinStr(true), //6 выполнен с ограничением начала
     FinFin(true), //7 выполнен с ограничением конца
+    Reserv(true)  //8 резервный элемент в списке
 }
 
 fun durationType(status: String): Int {

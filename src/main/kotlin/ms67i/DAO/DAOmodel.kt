@@ -21,9 +21,12 @@ import ms67i.DAOentity.MirrorProject
 import ms67i.DAOentity.ProjectDb
 import ms67i.DAOentity.SynchronizationStatus
 import ms67i.DAOentity.TitleDb
+import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Primavera.ConstraintTypEnm
+import ms67i.Primavera.PrimStringToInt
+import ms67i.Primavera.PrimStringToInt.lstTaskDscr
 import ms67i.Primavera.StatusEnm
 import ms67i.Primavera.TskTypEnm
 import ms67i.utilits.nowData
@@ -190,6 +193,7 @@ fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
             break
         }
     if (idNewProdject<0) return ErrorPrnt.NO_FREE_IDENTIFIER
+    //сохранение параметров проекта
     val prj = ProjectDb()
     prj.idInPr=idNewProdject
     prj.idPrj=rootPrj
@@ -203,7 +207,61 @@ fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
             prj.mirrorStatus.substring(1)
     val conn = ConnectSecDBase()
     conn.insert(prj)    //сохранили в базе данных
-
+    //обновляю список проектов
+    conn.read(lstProject)
+    //сохранение узлов со списком подстановок
+    val lstKDb: MutableList<LinkDBase> = mutableListOf(KnotDb())
+    for ( i in lstKnot.indices){
+        val x= KnotDb()
+        x.idPrj=idNewProdject
+        x.idInPr=lstKnot[i].idDescr
+        x.status=lstKnot[i].status.ordinal
+        x.orderI=i
+        x.earlyTask=lstKnot[i].earlyTask
+        x.lateTask=lstKnot[i].lateTask
+        lstKDb.add(x)
+        //целевые даты не нашел в TaskDescript
+    }
+    conn.insert(lstKDb) //сохраняю в базе
+    //сохранение дуг с описанием и подмененными идентификаторами узлов
+    val lstEdge: MutableList<LinkDBase> = mutableListOf(EdgeDb())
+    for ( i in lstEdge.indices){
+        val y= lstEdge[i] as EdgeTask
+        val d = lstTaskDscr.firstOrNull { it.idDescr == y.idDescr }?:
+            TaskDescript(-1,-1,StatusEnm.PLAN,-1,
+            TskTypEnm.Task,ConstraintTypEnm.NOT,"","")
+        val x= EdgeDb()
+        x.idPrj=idNewProdject
+        x.idInPr=y.id
+        x.status=y.status.ordinal
+        x.orderI=i
+        x.name=d.actId
+        x.descript=d.taskName
+        x.idWB= d.wbsId
+        x.parametr=EdgeDb.parametrFrom(y.status,y.type,d.constType,d.duratiType)
+        x.predId=y.predId
+        x.succId=y.succId
+        x.idEdgeRoot=y.idEdgeRoot
+        x.resourceId=d.resourceId
+        x.durationAct=y.actDur
+        x.durationOrg=d.durationOrg
+        x.durationRem=d.durationRem
+        x.calendar=d.calendar
+        x.dataConsPrm=d.dataConsPrm
+        x.dataConsSec=d.dataConsSec
+        x.dataActStr=d.dataActStr
+        x.dataActFin=d.dataActFin
+        x.dataEarlSt=d.dataEarlSt
+        x.dataEarlFn=d.dataEarlFn
+        x.dataLateSt=d.dataLateSt
+        x.dataLateFn=d.dataLateFn
+        x.dataPlanSt=d.dataPlanSt
+        x.dataPlanFn=d.dataPlanFn
+        x.freeFloat=d.freeFloat
+        lstKDb.add(x)
+    }
+    conn.insert(lstEdge) //Сохраняю в базе.
+    //Закрываю соединение
     conn.close()
     return ErrorPrnt.NORMAL
 }

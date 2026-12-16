@@ -6,7 +6,11 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
 class PrmFildTest {
-
+    /**
+     * Построения таблицы связей работ Примаверы.
+     * Список PimaveraIsXlsx.lstRelation
+     * Печать списка связей
+     */
     @Test
     fun addListRelationTest(){
         PimaveraIsXlsx.lstRelation.add(PrimRelation("A1010","A1020",1,0))

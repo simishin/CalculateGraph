@@ -44,32 +44,9 @@ object PrimToGraph {
          * Создаю первый и последний узел на основе узлов начала и окончания декомпозируемой дуги
          */
         var idKnotNew = 2 //новый идентификатор узла
-//        itmPrj.lstKnot.add( Knot(
-//            idKnotNew++,        //Идентификатор узла
-//            0,     //Не изменять. Участвует в фильтре создания концевых связей
-//            itmPrj.rootEdge.id,//Идентификатор базовой работы
-//            itmPrj.begKnot.constDataPrm,    //абсолютная дата ограничения (ранняя)
-//            itmPrj.begKnot.constDataSec,    //абсолютная дата ограничения (поздняя)
-//            itmPrj.begKnot.status,          //status: StatusKnot
-//            RootData,            //earlyTask: Int
-//            itmPrj.begKnot.lateTask         //lateTask: Int
-//        ) )
-//
-//        itmPrj.lstKnot.add( Knot(
-//            idKnotNew++, //Идентификатор узла
-//            0, //Не изменять. Участвует в фильтре создания концевых связей
-//            itmPrj.rootEdge.id,//Идентификатор базовой работы
-//            itmPrj.endKnot.constDataPrm,    //абсолютная дата ограничения (ранняя)
-//            itmPrj.endKnot.constDataSec,    //абсолютная дата ограничения (поздняя)
-//            itmPrj.endKnot.status,          //status: StatusKnot
-//            RootData,            //earlyTask: Int
-//            itmPrj.endKnot.lateTask         //lateTask: Int
-//        ) )
-//        idKnotNew+=30 //использовался для отладки
-
         val itmPrj = ProdjectR(dsr)
 
-        prnLog("\n> convertPrimaveraFormatToGraph: idKnotMax=$idKnotNew ")
+        prnLog("\n> convertPrimaveraFormatToGraph: idKnotMax=$idKnotNew (${itmPrj.lstKnot.size})")
 
         var idEdgeNew = 0       //новый идентификатор дуги-работы
         var dataStrLateFakt=-1  //для поиска поздней даты фактического начала
@@ -159,12 +136,13 @@ object PrimToGraph {
                  * Создаю узел на основе вехи с сохранением ссылки на идентификатор PrimTaskGr
                  */
                 //определяю идентификатор
-                idKnotNew = whatID(itmPrj.lstKnot, idKnotNew)
+//                idKnotNew = whatID(itmPrj.lstKnot, idKnotNew)
+                idKnotNew = itmPrj.lstKnot.size
                 //конвертирую ограничение
                 var eKnot: Knot
                 if (tskDscr==null){
                     eKnot=(Knot(
-                        idKnotNew,  //Идентификатор узла
+                        -1L,  //Идентификатор узла
                         eTsk.idDescr,//Идентификатор базовой работы ??????????????????
                         eTsk.id,    //ссылка на идентификатор PrimTaskGr
                         -1,         //абсолютная дата ограничения (ранняя)
@@ -183,7 +161,7 @@ object PrimToGraph {
                             tskDscr.status
                         )
                     eKnot=(Knot(
-                        idKnotNew,
+                        -1L,
                         eTsk.idDescr,
                         eTsk.id, //ссылка на идентификатор PrimTaskGr
                         dataConsPrmQ,
@@ -197,7 +175,7 @@ object PrimToGraph {
                 eTsk.idPrdRl=-1
                 eTsk.idSucRl=idKnotNew
 //                print(" (*${idKnotNew}) ${eKnot.status.name}")
-                idKnotNew++
+//                idKnotNew++
             }//else Knot
         }//цикл по работам for lstTaskId
 //        println("")
@@ -233,9 +211,10 @@ object PrimToGraph {
             when {
                 ((prEdgt!=null) and (suEdgt!=null)) ->{
                     //предшественник и последователь являются дугами - создаю узел
-                    idKnotNew = whatID(itmPrj.lstKnot, idKnotNew)
+//                    idKnotNew = whatID(itmPrj.lstKnot, idKnotNew)
+                    idKnotNew = itmPrj.lstKnot.size
                     val newKN = Knot(
-                        idKnotNew,
+                        -1L,
                         -1,
                         -1,
 //                        ConstraintTypEnm.NOT,
@@ -250,33 +229,34 @@ object PrimToGraph {
                     prEdgt!!.succId = idKnotNew
                     suEdgt!!.predId = idKnotNew
 //            print(" ==A* $idKnotNew [${prEdgt!!.id}, ${suEdgt!!.id}]")
-                    idKnotNew++
+//                    idKnotNew++
                 }
                 //предшественник является узлом, а последователь дугой
                 ((prEdgt==null) and (suEdgt!=null)) ->{
-                    val predId=itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== pridTs}?.id?:-2
+                    val predId=itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== pridTs}
                     suEdgt!!.predId=predId
 //            print(" *=B [${pridTs}]= ${predId}* ${suEdgt!!.id}=")
                 }
                 //предшественник является дугой, а последователь узлом
                 ((prEdgt!=null) and (suEdgt==null)) ->{
-                    val succId=itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== suidTs}?.id?:-2
+                    val succId=itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== suidTs}
                     prEdgt!!.succId= succId
 //            print(" =*C [${suidTs}]= ${ prEdgt!!.id}= ${succId}*")
                 }
                 //предшественник и последователь являются узлами - создаю дугу
                 ((prEdgt==null) and (suEdgt==null)) ->{
                     idEdgeNew = whatID(itmPrj.lstEdge, idEdgeNew)
-                    val predId =itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== pridTs}?.id?:-2
-                    val succId = itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== suidTs}?.id?:-2
+//                    val predId =itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== pridTs}?.id?:-2
+                    val predId =itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== pridTs}
+                    val succId = itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== suidTs}
                     val newEdge = EdgeTask(
                         idEdgeNew,  //id: Int
                         -1,         //idDescr: Int
                         -1,         //idEdgeRoot: Int,//ссылка логическую - дугу
                         TskTypEnm.LINK, //type: TskTypEnm
                         StatusEnm.ACTIV,// status: StatusEnm
-                        itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== pridTs}?.id?:-2, //заполняются
-                        itmPrj.lstKnot.firstOrNull { it.idPrimTaskGr== suidTs}?.id?:-2, //заполняются
+                        itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== pridTs}, //заполняются
+                        itmPrj.lstKnot.indexOfFirst { it.idPrimTaskGr== suidTs}, //заполняются
                         0,          //restDur:Int= 0,//оставшаяся длительность
                         0,          //actDur: Int= 0,//Фактическая длительность.
                         0,          //rsrvTk: Int= 0,//свободный резерв
@@ -315,8 +295,8 @@ object PrimToGraph {
             isPr=false //проверка существования предшественника
             isSu=false //проверка существования последователя
             for (eEdge in itmPrj.lstEdge){
-                if (eEdge.succId==eKnot.id) isSu=true
-                if (eEdge.predId==eKnot.id) isPr=true
+                if (eEdge.succId==i) isSu=true
+                if (eEdge.predId==i) isPr=true
                 if (isPr and isSu) break
             }//for lstEdge
             if (!isPr){ //проверка существования предшественника
@@ -329,7 +309,7 @@ object PrimToGraph {
                     -1,//резерв на будущее 100826
                     TskTypEnm.LINK,
                     StatusEnm.ACTIV,
-                    eKnot.id, //заполняются
+                    i, //заполняются
                     1, //заполняются
                     0,  //restDur:Int= 0,//оставшаяся длительность
                     0,          //actDur: Int= 0,//Фактическая длительность.
@@ -352,7 +332,7 @@ object PrimToGraph {
                     TskTypEnm.LINK,
                     StatusEnm.ACTIV,
                     0, //заполняются
-                    eKnot.id, //заполняются
+                    i, //заполняются
                     0,          //restDur:Int= 0,//оставшаяся длительность
                     0,          //actDur: Int= 0,//Фактическая длительность.
                     0,          //rsrvTk: Int= 0,//свободный резерв
@@ -376,7 +356,7 @@ object PrimToGraph {
             if (tskDscr.dataActStr<=RootData && tskDscr.dataActFin<=RootData) continue
             //проверяю исполнение ограничения
             if (eKnot.status!=StatusKnot.Finish)
-                logAlw(" ${eKnot.id} change status ${eKnot.status.name} to FINSH;")
+                logAlw(" ${i} change status ${eKnot.status.name} to FINSH;")
             eKnot.status=StatusKnot.Finish
             val x =when (tskDscr.type){
                 TskTypEnm.Str->
@@ -385,7 +365,7 @@ object PrimToGraph {
                     if (tskDscr.dataActStr > tskDscr.dataActFin) tskDscr.dataActStr else tskDscr.dataActFin
                 else -> RootData
             }
-            if (eKnot.earlyTask!=x) logAlw(" ${eKnot.id} change earlyTask;")
+            if (eKnot.earlyTask!=x) logAlw(" ${i} change earlyTask;")
             eKnot.earlyTask=x
             eKnot.lateTask=x
         }//for lstKnot

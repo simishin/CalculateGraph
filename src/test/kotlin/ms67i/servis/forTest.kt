@@ -73,16 +73,27 @@ fun ProdjectR.addEdge(predKnot: Int,
     val descr= TaskDescript(id,-1, ststus, -1, type, ConstraintTypEnm.NOT,actId,taskName)
     lstTaskDscr.add(descr)
     val edge = EdgeTask(lstEdge.size,id,-1, type, ststus, predKnot,sucKnot, dur)
-    lstEdge.add(edge)
-    var isPr=false
-    var isSu=false
-    for (x in lstKnot){
-        if (x.id == predKnot){isPr=true}
-        if (x.id == sucKnot ){isSu=true}
-        if (isSu && isPr) break
+    lstEdge.add(edge)   //добавление дуги
+    //добавление узлов
+    println("AddEdge $predKnot $sucKnot (${lstKnot.size}):")
+
+    if ((predKnot > lstKnot.size) or (sucKnot > lstKnot.size)) {
+        val k = (if (predKnot < sucKnot) sucKnot else predKnot) - lstKnot.size+1
+        repeat(k){lstKnot.add(Knot(-1, -1, -1, -1, -1, StatusKnot.Reserv))}
+        println("= $k (${lstKnot.size})")
     }
-    if (!isPr) {lstKnot.add(Knot(predKnot,-1,-1,-1,-1))}
-    if (!isSu) {lstKnot.add(Knot(sucKnot,-1,-1,-1,-1))}
+    if (lstKnot[predKnot].status==StatusKnot.Reserv)  lstKnot[predKnot]=Knot(predKnot as Long,-1,-1,-1,-1)
+    if (lstKnot[sucKnot].status==StatusKnot.Reserv) lstKnot[sucKnot]=Knot(sucKnot as Long,-1,-1,-1,-1)
+
+//    var isPr=false
+//    var isSu=false
+//    for (x in lstKnot){
+//        if (x.id == predKnot){isPr=true}
+//        if (x.id == sucKnot ){isSu=true}
+//        if (isSu && isPr) break
+//    }
+//    if (!isPr) {lstKnot.add(Knot(predKnot,-1,-1,-1,-1))}
+//    if (!isSu) {lstKnot.add(Knot(sucKnot,-1,-1,-1,-1))}
 }//addEdge
 /**
  * Добавление или корректировка параметров существующего узла
@@ -91,18 +102,28 @@ fun ProdjectR.addKnot(id: Int,
        constDataPrm:Int,
        constDataSec:Int,
        status: StatusKnot = StatusKnot.ActStr){
-    var isKnot: Knot?=null
-    for (x in lstKnot) if (x.id == id) {
-            isKnot = x
-            break
-        }
-    if (isKnot==null) {
-        lstKnot.add(Knot(id,-1, -1, constDataPrm,constDataSec,status))
-        return
+    println("AddKnot $id (${lstKnot.size}):")
+
+    if ((id > lstKnot.size)) {
+        val k = id - lstKnot.size+1
+        repeat(k){lstKnot.add(Knot(-1, -1, -1, -1, -1, StatusKnot.Reserv))}
+        println("= $k (${lstKnot.size})")
     }
-    isKnot.constDataPrm=constDataPrm
-    isKnot.status=status
-    isKnot.constDataSec=constDataSec
+//    if (lstKnot[id].status==StatusKnot.Reserv)
+        lstKnot[id] = Knot(id as Long,-1, -1, constDataPrm,constDataSec,status)
+
+//    var isKnot: Knot?=null
+//    for (x in lstKnot) if (x.id == id) {
+//            isKnot = x
+//            break
+//        }
+//    if (isKnot==null) {
+//        lstKnot.add(Knot(id,-1, -1, constDataPrm,constDataSec,status))
+//        return
+//    }
+//    isKnot.constDataPrm=constDataPrm
+//    isKnot.status=status
+//    isKnot.constDataSec=constDataSec
 }//addKnot
 /**
  * Расширение функционала класса Knot в части печати параметров объекта класса
@@ -367,9 +388,8 @@ fun isRelationGrId(vararg x: Int): Boolean{
 }//isRelationGrId
 
 /**
- *
+ * Контроля полноты дуг
  */
-
 fun ProdjectR.isEdgeRelation(vararg x: Int): Boolean {
     println("---isEdgeRelation---")
     var f: Boolean = false

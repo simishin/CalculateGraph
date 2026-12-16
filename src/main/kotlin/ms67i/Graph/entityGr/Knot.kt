@@ -25,7 +25,7 @@ import ms67i.utilits.IdFieldObj
  * -1 для не имеющих ограничения, 0 ограничение нарушено, 1 ограничение соблюдено
  */
 open class Knot(
-    var id: Int, //дублирует порядковый номер в списке
+    var id: Long, //формируется базой данных и используется при Update элементов списком
     val idDescr: Int,//Идентификатор базовой работы (только для ВЕХ)
     var idPrimTaskGr: Int,//PrimTaskGr-ссылка на базовую работу при преобразовании,
     //в дальнейшем как логический параметр соблюдения условия (0, -1, 1)
@@ -34,10 +34,10 @@ open class Knot(
     var status: StatusKnot = StatusKnot.Active,// тип узла и ограничения
     var earlyTask: Int=-1,//временная ссылка, раннею временную метку (для расчета вперед)
     var lateTask: Int=-1,//позднею временную метку (для расчета назад)
-): IdFieldObj {
+) {
     fun clone(idn: Int): Knot {
         return Knot(
-            idn,
+            -1L,
             idDescr,
             idPrimTaskGr,
             constDataPrm,
@@ -46,20 +46,6 @@ open class Knot(
             earlyTask,
             lateTask
         )
-    }
-
-    override fun id(): Int { return id }
-
-    override fun isEQ(e: IdTree): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun new(eId: IdTree): IdFieldObj {
-        TODO("Not yet implemented")
-    }
-
-    override fun isEQandSET(other: IdTree): Boolean {
-        return super.isEQandSET(other)
     }
 
     override fun equals(other: Any?): Boolean {

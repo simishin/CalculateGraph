@@ -186,10 +186,6 @@ object PrimConvert {
             var prdTsk: PrimTaskGr=lstTaskGr[prDscr!!.idEdgeRoot]//ссылка на пред-работу
             var sucTsk: PrimTaskGr=lstTaskGr[suDscr!!.idEdgeRoot]//ссылка на пост-работу
 
-//            print("${RelTypEnm.entries[itm.typReal]} " +
-//                    "${prdTsk.id}: ${prdTsk.idPrdTask} ${prdTsk.idSucTask} ${prdTsk.idPrdRl} ${prdTsk.idSucRl} " +
-//                    "-> ${sucTsk.id}: ${sucTsk.idPrdTask} ${sucTsk.idSucTask} ${sucTsk.idPrdRl} ${sucTsk.idSucRl} = \n")
-//            print(">> ${itm.prdNm} ${prdTsk.id} >> ${sucTsk.id} ${itm.susNm}  = ${RelTypEnm.entries[ itm.typReal]}")
 //анализирую тип зависимости и конвертирую в FS
             when(itm.typReal){
                 RelTypEnm.FS.ordinal -> {
@@ -283,19 +279,10 @@ object PrimConvert {
      * Вызывается из object PrimConvert fun initListTaskGr(p: PrimUser?)
      */
     fun addTaskGr( e: TaskDescript): Int{
-//        var idr=-1
-//        var ids=-1
         //вожу ограничение КАК МОЖНО ПОЗЖЕ
         val isLate: Boolean= (e.constType.w>3)
         val type = when(e.type){
-//            TskTypEnm.Task->{
-//                if(isLate) TskTypEnm.TaskLt
-//                else  TskTypEnm.Task
-//            }
-//            TskTypEnm.TskR->{
-//                if(isLate) TskTypEnm.TaskRLt
-//                else  TskTypEnm.TskR
-//            }
+
             else -> e.type
         }
         print(" ${e.type.name}")
@@ -353,8 +340,6 @@ object PrimConvert {
             println("PrimUser is Not initialize ( PimaveraIsXlsx.formatData() )")
             return true}
 
-//        lstTaskDscr.clear()
-//        var idTaskGr=0//идентификатор создаваемого элемента
         if (p.isPrimUser()) return true//Проверка на инициализацию PrimUser
         for (itm in PimaveraIsXlsx.lstTask){//перебираю объекты PrimTask
             if (itm.actId.isEmpty()) continue
@@ -384,8 +369,7 @@ object PrimConvert {
                 if (n.isNotEmpty()) x.descript=n
             }
             //заполнение описания
-//            idTaskGr=whatID(lstTaskGr,idTaskGr)
-//            idTaskGr=lstTaskGr.size//add 130826
+
             /**
              * Формирую объект ОПИСАНИЯ работы TaskDescript
              * и сохраняю ссылку на него в параметре idDescr текущего объекта
@@ -412,20 +396,12 @@ object PrimConvert {
                 p.translData( itm.dataConsSec),
                 p.translData( itm.dataActStr),
                 p.translData( itm.dataActFin),
-//                p.translData( itm.dataStart),
-//                p.translData( itm.dataFinish),
                 p.translData( itm.dataEarlSt),
                 p.translData( itm.dataEarlFn),
                 p.translData( itm.dataLateSt),
                 p.translData( itm.dataLateFn),
-//                p.translData( itm.dataExpcFn),
-//                p.translData( itm.dataExpcSt),
                 p.translData( itm.dataPlanFn),
                 p.translData( itm.dataPlanSt),
-//                p.translData( itm.dataExtEaFn),
-//                p.translData( itm.dataExtEaSt),
-//                p.translData( itm.dataExtLtFn),
-//                p.translData( itm.dataExtLtSt),
                 itm.freeFloat //для тестирования
             )
             lstTaskDscr.add(y)

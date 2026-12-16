@@ -26,55 +26,6 @@ object PimaveraIsXlsx {
     /**
      * Преобразование таблицы представленных в формате JSON в массивы заданий
      */
-//    fun detectE(arr: ArrayList<SerializMs67i>) {
-//        lstTask.clear()
-//        lstRelation.clear()
-//        lstProjCost.clear()
-//        lstRsrc.clear()
-//        lstTaskRsrc.clear()
-//        println("=> ${arr.size}")
-//        var itmPrim: PrimaItrf =initItm(1)
-//        for (jSheet in arr) {
-//            if (jSheet !is SheetXlsxJson) { continue }
-//
-//            val etmSheet = jSheet as SheetXlsxJson
-//            var typeSheet = testType(etmSheet.name)
-//            if (typeSheet <= 0) continue
-//            if (etmSheet.lstCell.isEmpty()) continue
-//            val dsf = etmSheet.lstCell
-//            println("size lstCell "+dsf.size+"  \t$typeSheet \t:${etmSheet.name}")
-//
-//            var arx = IntArray(sizeType)
-//            //проход по всем записям ячеек
-//            var jRow: Int
-//            var kRow = 0
-//            var jCol: Int
-//            for (itmCell in etmSheet.lstCell) {
-//                jRow = itmCell.getiRow()
-//                jCol = itmCell.getiCol()
-//                if (jRow<2){//анализ шапки
-//                    if (jRow==1 )continue //пропускаю вторую строку
-//
-//                    val  x = jCol - arx.size
-//                    if (x >= 0)
-//                        arx = arx.plus(IntArray(x+1))
-//
-//                    val ss = if (itmCell.obj is String) itmCell.obj as String else ""
-//                    if (ss.isEmpty()) continue
-//                    arx[jCol] = decType(ss) //PrmFild
-//                    continue
-//                }
-//                //Это новая строка
-////                if ((jRow != kRow) && ( jRow>2 )){ нельзя т.к. Последняя таблица не распознается
-//                if ((jRow != kRow) ){
-//                    kRow=jRow
-//                    itmPrim = initItm(typeSheet)//определяем тип объекта
-//                }
-//                itmPrim.set(arx[jCol],itmCell.obj)
-//            }//for cell
-//        }//for sheet
-//        return
-//    }//fun detect-------------------------------------
     fun detect(arr: ArrayList<SerializMs67i>) {
         lstTask.clear()
         lstRelation.clear()
@@ -93,7 +44,6 @@ object PimaveraIsXlsx {
             val dsf = etmSheet.lstCell
             println("size lstCell "+dsf.size+"  \t$typeSheet \t:${etmSheet.name}")
 
-//            var arx = IntArray(sizeType)
             var arx = Array<PrmFildEnum>(sizeType, { PrmFildEnum.z })
             //проход по всем записям ячеек
             var jRow: Int
@@ -111,7 +61,7 @@ object PimaveraIsXlsx {
 
                     val ss = if (itmCell.obj is String) itmCell.obj as String else ""
                     if (ss.isEmpty()) continue
-//                    arx[jCol] = decType(ss) //PrmFild
+
                     try {
                         arx[jCol] = PrmFildEnum.valueOf(ss)
                     }catch (e:IllegalArgumentException){}
@@ -139,9 +89,6 @@ object PimaveraIsXlsx {
             1 -> {
                 rez = PrimTask(lstTask.size)
                 lstTask.add(rez)
-//                val a = rez.id
-//                val x= TaskDescript(a)
-//                lstTaskDsc.add(x)
             }
             2 -> {
                 rez = PrimRelation( "", "", 0, 0)

@@ -72,10 +72,8 @@ fun ProdjectR.enterActulDatFromRepository(): String{
     /**
      * Просматриваю все узлы
      */
-    var isPr: Boolean
-    var isSu: Boolean
-    for (eKnot in lstKnot){
-        val id = eKnot.id
+    for (id in lstKnot.indices){
+        val eKnot = lstKnot[id]
         /**
          * Проверяю предшественников на завершение
          */
@@ -102,7 +100,7 @@ fun ProdjectR.enterActulDatFromRepository(): String{
         if (tskDscr.dataActStr<=RootData && tskDscr.dataActFin<=RootData) continue
         //проверяю исполнение ограничения
         if (eKnot.status!=StatusKnot.Finish)
-            logAlw(" ${eKnot.id} change status ${eKnot.status.name} to FINSH;")
+            logAlw(" ${id} change status ${eKnot.status.name} to FINSH;")
         eKnot.status=StatusKnot.Finish
         val x =when (tskDscr.type){
             TskTypEnm.Str->
@@ -111,7 +109,7 @@ fun ProdjectR.enterActulDatFromRepository(): String{
                 if (tskDscr.dataActStr > tskDscr.dataActFin) tskDscr.dataActStr else tskDscr.dataActFin
             else -> RootData
         }
-        if (eKnot.earlyTask!=x) logAlw(" ${eKnot.id} change earlyTask;")
+        if (eKnot.earlyTask!=x) logAlw(" ${id} change earlyTask;")
         eKnot.earlyTask=x
         eKnot.lateTask=x
     }//for lstKnot
@@ -136,12 +134,12 @@ fun ProdjectR.storeOfCalculateDataToRepository(){
             continue
         }
         if (eEdge.predId!=0) {
-            val pred = lstKnot.firstOrNull { it.id == eEdge.predId }
+            val pred = lstKnot[eEdge.predId]//
             tskDscr.dataEarlSt= pred?.earlyTask?:RootData
             tskDscr.dataEarlFn= pred?.lateTask?:RootData
         }
         if (eEdge.succId!=1) {
-            val succ = lstKnot.firstOrNull { it.id == eEdge.succId }
+            val succ = lstKnot[eEdge.succId]//
             tskDscr.dataLateSt= succ?.earlyTask?:RootData
             tskDscr.dataLateFn= succ?.lateTask?:RootData
         }
@@ -168,24 +166,7 @@ fun ProdjectR.storeOfCalculateDataToRepository(){
  * Результат: новый объект ProdjectGr
  */
 //fun ProdjectR.createNewGraphFromEdge(idEdge: Int, newIdKnot: Int=0, newIdEdge: Int=0): ProdjectR? {
-//    if (idEdge<0) return null
-//    val edge = lstEdge.firstOrNull { it.id==idEdge }
-//    if (edge==null) return null
-//    //достаю и создаю предшественника
-//    val pred = lstKnot.firstOrNull { it.id == edge.predId }
-//    if (pred==null) return null
-//    val bgn = pred.earlyTask
-//    val begKnot: Knot = Knot(newIdKnot,edge.idDescr,idEdge,bgn,bgn)
-//    //достаю и создаю последователя
-//    val succ = lstKnot.firstOrNull { it.id == edge.succId }
-//    if (succ==null) return null
-//    val fin = pred.earlyTask
-//    val endKnot: Knot = Knot(newIdKnot+1,edge.idDescr,idEdge,fin,fin)
-//    //достаю и создаю дугу
-//    val x = EdgeTask(newIdEdge,edge.idDescr,idEdge,TskTypEnm.HUM,StatusEnm.PLAN,
-//        newIdKnot,newIdKnot+1, edge.restDur)
-////    val rez = ProdjectGr(x,begKnot,endKnot)
-//    return rez
+
 //}//fun ProdjectGr.createNewGraphFromEdge
 
 /**
@@ -205,7 +186,8 @@ fun ProdjectR.normalize(): ProdjectR {
      */
     var isPr: Boolean
     var isSu: Boolean
-    for (eKnot in lstKnot){
+    for (id in lstKnot.indices){
+        val eKnot = lstKnot[id]
         //подготавливаю логическую переменную
         if (eKnot.constDataPrm<0 && eKnot.constDataSec<0 ) eKnot.idPrimTaskGr=-1
         else eKnot.idPrimTaskGr=1
@@ -214,8 +196,8 @@ fun ProdjectR.normalize(): ProdjectR {
         isPr=false //проверка существования предшественника
         isSu=false //проверка существования последователя
         for (eEdge in lstEdge){
-            if (eEdge.succId==eKnot.id) isSu=true
-            if (eEdge.predId==eKnot.id) isPr=true
+            if (eEdge.succId==id) isSu=true
+            if (eEdge.predId==id) isPr=true
             if (isPr and isSu) break
         }//for lstEdge
         if (!isPr){ //проверка существования предшественника
@@ -228,7 +210,7 @@ fun ProdjectR.normalize(): ProdjectR {
                 -1,//резерв на будущее 100826
                 TskTypEnm.LINK,
                 StatusEnm.ACTIV,
-                eKnot.id, //заполняются
+                id, //заполняются
                 1, //заполняются
                 0,  //restDur:Int= 0,//оставшаяся длительность
                 0,          //actDur: Int= 0,//Фактическая длительность.
@@ -251,7 +233,7 @@ fun ProdjectR.normalize(): ProdjectR {
                 TskTypEnm.LINK,
                 StatusEnm.ACTIV,
                 0, //заполняются
-                eKnot.id, //заполняются
+                id, //заполняются
                 0,          //restDur:Int= 0,//оставшаяся длительность
                 0,          //actDur: Int= 0,//Фактическая длительность.
                 0,          //rsrvTk: Int= 0,//свободный резерв
@@ -275,7 +257,7 @@ fun ProdjectR.normalize(): ProdjectR {
         if (tskDscr.dataActStr<=RootData && tskDscr.dataActFin<=RootData) continue
         //проверяю исполнение ограничения
         if (eKnot.status!=StatusKnot.Finish)
-            logAlw(" ${eKnot.id} change status ${eKnot.status.name} to FINSH;")
+            logAlw(" ${id} change status ${eKnot.status.name} to FINSH;")
         eKnot.status=StatusKnot.Finish
         val x =when (tskDscr.type){
             TskTypEnm.Str->
@@ -284,7 +266,7 @@ fun ProdjectR.normalize(): ProdjectR {
                 if (tskDscr.dataActStr > tskDscr.dataActFin) tskDscr.dataActStr else tskDscr.dataActFin
             else -> RootData
         }
-        if (eKnot.earlyTask!=x) logAlw(" ${eKnot.id} change earlyTask;")
+        if (eKnot.earlyTask!=x) logAlw(" ${id} change earlyTask;")
         eKnot.earlyTask=x
         eKnot.lateTask=x
     }//for lstKnot
@@ -361,30 +343,33 @@ fun ProdjectR.add(grph: ProdjectR, idKnotPairLst: IntArray): Boolean {
     /**
      * делаю прозод по узлам
      */
-    for (eKnot in grph.lstKnot) {
-        val idAdd = eKnot.id    //идентификатор добавляемого узла
+    for (idAdd in grph.lstKnot.indices) { //for (eKnot in grph.lstKnot) {
+        val eKnot = grph.lstKnot[idAdd]//val idAdd = eKnot.id    //идентификатор добавляемого узла
         val idDescrAdd = eKnot.idDescr //ИД описания добавляемого узла
         val statAdd = eKnot.status //
         val isDscr = eKnot.idDescr >= 0 //описание присутствует
         //проверяю таблицу стыковки на существование в подгружаемом
-        var idSource =-1 //идентификатор в исходном графе
-        if (idKnotPairLst.isNotEmpty()){
+        var idSource = -1 //идентификатор в исходном графе
+        if (idKnotPairLst.isNotEmpty()) {
             var sz = idKnotPairLst.size
-            var i=0
-            while (i< sz)
-                if (idKnotPairLst[i++]==idAdd){
-                    idSource=idKnotPairLst[i]
+            var i = 0
+            while (i < sz)
+                if (idKnotPairLst[i++] == idAdd) {
+                    idSource = idKnotPairLst[i]
                     break
-                } else i+=2
+                } else i += 2
         }//if
         //вернулось парное значение
         //проверяю на существование в исходном массиве
-        var sKnotD: Knot?=null
-        var sKnotI: Knot?=null
-        for (tKot in lstKnot) {
-            if (tKot.id == idSource) { sKnotI = tKot; }
+        var sKnotD: Knot? = null
+        var sKnotI: Knot? = null
+        var idS=-1
+        for (j in lstKnot.indices){//for (tKot in lstKnot) {
+            val tKot = lstKnot[j]
+            if (j == idSource) { sKnotI = tKot; }
             if (isDscr && (idDescrAdd==tKot.idDescr) && (statAdd == tKot.status)) {
                 sKnotD =tKot
+                idS=j
             }
             if ((sKnotI!=null) && ((sKnotD!=null) or !isDscr)) break
         }//for lstKnot
@@ -401,21 +386,20 @@ fun ProdjectR.add(grph: ProdjectR, idKnotPairLst: IntArray): Boolean {
             //в списке стыковки нет, описание совпадает - использую существующий
             (idSource<0) && (sKnotD!=null) -> {
                 if (eKnot.equals(sKnotD)) {
-                    changLstKnotQ[j++] = eKnot.id
-                    changLstKnotQ[j++] = sKnotD.id
+                    changLstKnotQ[j++] = idAdd
+                    changLstKnotQ[j++] = idS
                 }
             }
             //в списке стыковки - использую существующий
             (idSource>=0) && (sKnotI!=null) -> {
-                    changLstKnotQ[j++] = eKnot.id
+                    changLstKnotQ[j++] = idAdd
                     changLstKnotQ[j++] = idSource
             }
             //в списке стыковки нет, описание не совпадает - просто добавляем узел
             else -> {
-//            (idSource<0) && (sKnotD==null) -> {
-                idKnotNew = whatID(lstKnot, idKnotNew)//определяю идентификатор
+                idKnotNew = lstKnot.size //определяю идентификатор
                 lstKnot.add(eKnot.clone(idKnotNew))
-                changLstKnotQ[j++]=eKnot.id
+                changLstKnotQ[j++]=idAdd
                 changLstKnotQ[j++]=idKnotNew
             }
         }//when
