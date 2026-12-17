@@ -3,7 +3,11 @@ package ms67i.Primavera.entityStr
 import ms67i.Primavera.PrmFildEnum
 
 /**
- * Обобщенная сущность для заданий и связей
+ * Обобщенная сущность для преобразования записей JSON в объекты
+ * class PrimUser:
+ * class PrimUnit:
+ * class PrimTask(idEtm: Int) :
+ * class PrimRelation( prdNm: String, susNm: String, typ: Int, lag: Int) :
  */
 interface PrimaItrf {//PrimaveraItem
 //    fun set(i: Int, obj: Any) //установка полей для объекта

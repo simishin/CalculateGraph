@@ -164,7 +164,7 @@ class PrimTask(idEtm: Int) : PrimaItrf, IdFieldObj {//class PrimTask
             PrmFildEnum.task_type->             activType        = e.getInt(obj)//32
             PrmFildEnum.critical_flag->         critical    = e.getBool(obj)//33
             PrmFildEnum.project__proj_short_name->  prjId       = e.getStr(obj)//34
-            PrmFildEnum.project__proj_nameм->       prjName     = e.getStr(obj)//35
+            PrmFildEnum.project__proj_name->       prjName     = e.getStr(obj)//35
             PrmFildEnum.projwbs__status_code->      prjStatus   = e.getInt(obj)//36
             PrmFildEnum.projwbs__phase_id->     wbsCategory = e.getStr(obj)//37
             PrmFildEnum.wbs_name->              wbsName     = e.getStr(obj)//38

@@ -4,7 +4,9 @@ import ms67i.Primavera.PrmFildEnum
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-
+/**
+ * Класс расшифровки настроек "Примавера", считываемых с листа "USERDATA"
+ */
 class PrimUser: PrimaItrf {//PrimUser
     var seting="DurationQtyType=QT_Hour\n" +
             "ShowAsPercentage=0\n" +
@@ -15,10 +17,6 @@ class PrimUser: PrimaItrf {//PrimUser
     var typeMonth= false//месяц в виде числа или строки
     var durTyp: DurationQtyType=DurationQtyType.QT_Hour
     var separator ='-'
-//    override fun set(i: Int, obj: Any) {
-//        seting=obj.toString()
-////        println("PrimUser >>>> $obj")
-//    }//set----------------------------------
 
     override fun set(e: PrmFildEnum, obj: Any) { seting=obj.toString() }
 
@@ -108,7 +106,4 @@ class PrimUser: PrimaItrf {//PrimUser
     fun translData(data:Int):String{
         return ms67i.utilits.translData(data, separator, typeMonth)
     }//translData
-
-    //дублирует с package ms67i.utilits public class DateTim
-    val nowDataLong: Long = ZonedDateTime.now().toEpochSecond()
 }//class PrimUser

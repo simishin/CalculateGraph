@@ -4,9 +4,6 @@ import ms67i.Primavera.PrimStringToInt.lstTaskDscr
 import ms67i.utilits.IdFieldObj
 import ms67i.utilits.RootData
 
-object Serves {
-}//object Serves
-
 enum class RelTypEnm{
     FS,//1 не измененная
     SS,//2
@@ -232,7 +229,7 @@ fun resourceType(status: String): Int {
  */
 fun whatID(lst: List<IdFieldObj>, id: Int = lst.size): Int {
     var i = id - 1
-    var b = false
+    var b: Boolean
     do {
         i++
         b = false
@@ -245,7 +242,7 @@ fun whatID(lst: List<IdFieldObj>, id: Int = lst.size): Int {
 
 fun whatID( id: Int = lstTaskDscr.size): Int {
     var i = id - 1
-    var b = false
+    var b: Boolean
     do {
         i++
         b = false

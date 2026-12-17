@@ -55,7 +55,7 @@ enum class PrmFildEnum(val type: Int) {
     task_type(10),          // 32//TASK (*)Activity Type
     critical_flag(7),       // 33//TASK (*)Critical
     project__proj_short_name(1),// 34//TASK (*)Project ID
-    project__proj_nameм(1), //  35//TASK (*)Project Name
+    project__proj_name(1), //  35//TASK (*)Project Name
     projwbs__status_code(15),//36//TASK (*)Project Status
     projwbs__phase_id(1),   // 37//TASK (*)WBS Category
     wbs_name(1),            // 38//TASK (*)WBS Name
@@ -165,12 +165,4 @@ fun relatiType(type:String): Int{
         return RelTypEnm.valueOf(type).ordinal
     }catch (e:IllegalArgumentException){ return 0 }
 }//itype
-//goto Serves.kt
-//fun activStatus(status: String): Int {
-//    return when (status) {
-//        "Not Started" -> 1
-//        "In Progress" -> 2
-//        "Completed" -> 3
-//        else -> 0
-//    }
-//}//status
+

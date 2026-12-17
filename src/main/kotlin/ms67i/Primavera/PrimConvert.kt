@@ -40,8 +40,6 @@ object PrimConvert {
         return ((x ushr 4).toInt() and 0x3FFFFFFF) }
     fun typRelat(x: Long): RelTypEnm {
         return RelTypEnm.entries[((x and 0x7).toInt())] }
-    fun prnRelat(x: Long): String {
-        return "(%2d %2s %2d)".format(prdId(x), typRelat(x).name, susId(x)) }
     //--------------------------------------------------------------------
     /**
      * Создаю пред-работу, связываю с ней основную работу.
@@ -70,7 +68,6 @@ object PrimConvert {
         if (itmTskGr.idPrdRl>=0){
             val x = lstReltGr[itmTskGr.idPrdRl]
             val p = prdId(x)
-            val s = susId(x)
 //            print(" \nPR[${itmTskGr.idPrdRl}] $p()->$s($idTaskGr)  ")
             lstReltGr[itmTskGr.idPrdRl]=longRlGr(p,idTaskGr)
         }
@@ -106,7 +103,6 @@ object PrimConvert {
         //Анализирую на существование связи.
         if (itmTskGr.idSucRl>=0){
             val x = lstReltGr[itmTskGr.idSucRl]
-            val p = prdId(x)
             val s = susId(x)
 //            print(" \nSU[${itmTskGr.idSucRl}] $p()->$s($idTaskGr)  ")
             lstReltGr[itmTskGr.idSucRl]=longRlGr(idTaskGr,s)
@@ -280,13 +276,12 @@ object PrimConvert {
      */
     fun addTaskGr( e: TaskDescript): Int{
         //вожу ограничение КАК МОЖНО ПОЗЖЕ
-        val isLate: Boolean= (e.constType.w>3)
         val type = when(e.type){
 
             else -> e.type
         }
         print(" ${e.type.name}")
-//создаю основной объект
+        //создаю основной объект
         val idTaskGr=lstTaskGr.size
         val x = PrimTaskGr(
             idTaskGr,

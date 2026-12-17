@@ -14,19 +14,3 @@ data class Calendar(
     fun countDay(h: Int): Int{return ceil((h/8.0).toFloat()).toInt()}
 }//Calendar
 
-//    val idTree: IdTree
-//):TreeObjects {//Calendar
-//    constructor():this(IdTree())
-//    override fun new(): TreeObjects {
-//       return Calendar(IdTree(this.getID().title,this.getID().level,this.getID().root)) }
-//
-//    override fun setID(id: Int) { idTree.id=id }
-//    override fun getID(): IdTree { return idTree }
-//
-//    override fun setID(root: Int, level: Int, name: String): TreeObjects {
-//        idTree.root=root
-//        idTree.level=level
-//        idTree.title=name
-//        return this
-//    }
-//}

@@ -5,6 +5,14 @@ import ms67i.Graph.entityPubl.IdTree
 /**
  * Создан для получения уникального идентификатора в списке
  * назначен в: WBS
+ * вызывается из:
+ * data class Calendar
+ * data class EdgeTask
+ * class PrimTask(idEtm: Int) : PrimaItrf, IdFieldObj
+ * data class Prodject
+ * data class Resourse
+ * data class WBS
+ * data class WbsCategory
  */
 interface IdFieldObj {
     fun id(): Int

@@ -4,10 +4,11 @@ package ms67i.DAOentity
  *  модифицирован 021226
  *  Статус: фильтр отключен =-1, под удаление = 00ххх (0-7), создана локально = 01ххх (8-15),
  *  создана внешней 10ххх (16-23), синхронизована 11ххх (24-31)
- *  При хранении в базе используются биты статуса   : ---х хххх (31)
- *  При хранении в памяти испотльзубтся биты статуса: АВСх хххх,
+ *  При хранении в базе используются биты статуса: ---х хххх (31)
+ *  При хранении в памяти используются биты статуса: АВСх хххх,
  *  где А=1 если элемент создан вновь, В=1 если элемент модифицирован с изменением дата и автора
- *  и С=1 если если изменены оперативные параметры без изменения даты и автора (параметр interface LinkDBase.begTime)
+ *  и С=1 если изменены оперативные параметры без изменения даты и автора (параметр interface LinkDBase.begTime)
+ *  Младшие биты статуса определяются по enum StatusEnm из файла Serves.kt
  */
 import ms67i.DAO.ParametrTable
 
@@ -32,10 +33,7 @@ abstract class BaseItem: LinkDBase {//baseItem
         orderI  =-1     //в базе это ключевое слово, заменено на orderItm
     }//init
     abstract override fun newItm(): LinkDBase    //Создание нового элемента с нулевым конструктором на базе имеющегося
-//    override fun filterName(): String { return "idPrj" }
-//    override fun idName(): String {return "id"}
     override fun id(): Long { return id }
-//    override fun filter(): Int {return idPrj }
     abstract override fun paramDAO(): ParametrTable
     override fun get(i: Int): Any { //Извлечение параметров из элемента
         return when(i){

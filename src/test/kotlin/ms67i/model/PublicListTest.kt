@@ -1,28 +1,15 @@
 package ms67i.model
 
-//import ms67i.Primavera.PublicList.getCalendar
-//import ms67i.Primavera.PublicList.getIdWbsTree
 import ms67i.Primavera.PrimStringToInt.lstCalendar
-import ms67i.Primavera.PrimStringToInt.lstProdject
 import ms67i.Primavera.PrimStringToInt.lstWbs
 import ms67i.Primavera.PrimStringToInt.lstWbsCategory
-//import ms67i.Primavera.PublicList.lstWbsT
 import ms67i.Primavera.PrimStringToInt.putCalendar
 import ms67i.Primavera.PrimStringToInt.putWBSCategory
-//import ms67i.Primavera.PublicList.putWBS
 import ms67i.Primavera.PrimStringToInt.putWBSn
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
 class PublicListTest {
-    fun prnProject(){
-        println("Prodject.size:"+lstProdject.size)
-        for (e in lstProdject){ println(e) }
-    }
-//    fun prnWbsT(){
-//        println("Wbs.size:"+lstWbsT.size)
-//        for (e in lstWbsT){ println(e) }
-//    }
     fun prnWbs(){
         println("Wbs.size:"+lstWbs.size)
         for (e in lstWbs){ println(e) }
@@ -45,7 +32,7 @@ class PublicListTest {
 
     @Test
     fun getLstWbs() {
-        lstProdject.clear()
+//        lstProdject.clear()
         assertEquals(-2,putWBSn(""))//если пусто
         assertEquals(0,putWBSn("luisa"))//только имя поекта
 //        prnProject()

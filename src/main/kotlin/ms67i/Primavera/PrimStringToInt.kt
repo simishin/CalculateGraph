@@ -25,16 +25,11 @@ import ms67i.utilits.IdFieldObj
  */
 object PrimStringToInt {
     var lstTaskDscr = ArrayList<TaskDescript>()//список описания работ
-
-    var lstProdject = ArrayList<IdFieldObj>()//список проектов
     var lstWbs: ArrayList<IdFieldObj> = ArrayList<IdFieldObj>()//список WBS
     var lstResurs = ArrayList<IdFieldObj>()//основных ресурсов
     var lstWbsCategory = ArrayList<IdFieldObj>()//категорий WBS
     var lstCalendar = ArrayList<IdFieldObj>()//список календарей
-    var lstFilds = ArrayList<IdFieldObj>()//список дерева критериев, пользовательских полей, заметок
-    var lstTaskFilds = ArrayList<String>()//список назначения критериев заданию, пользовательских полей, заметок
-    var lstPrgrTask = ArrayList<Int>()//индексный список начатых работ
-    var lstComplTask = ArrayList<Int>()//индексный список завершенных работ
+
     //------------------------------------------------------------------------
 
     /**
