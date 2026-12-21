@@ -20,12 +20,11 @@ import ms67i.DAOentity.LinkDBase
 import ms67i.DAOentity.MirrorProject
 import ms67i.DAOentity.ProjectDb
 import ms67i.DAOentity.SynchronizationStatus
-import ms67i.DAOentity.TitleDb
+import ms67i.DAOentity.CalendarDb
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.PrimStringToInt
 import ms67i.Primavera.PrimStringToInt.lstTaskDscr
 import ms67i.Primavera.StatusEnm
 import ms67i.Primavera.TskTypEnm
@@ -49,7 +48,10 @@ var offcetMirror:Int = 0    //Смещение идентификаторов р
 val nowDate = nowData() //текущая дата в формате числа дней от 1700 года (формат xlsx)
 var idAuthor: Int=-1    //идентификатор логина пользователя для записи в базу данных
 var idNewProdject = 0
-
+/**
+ * Списки отображения данных базы для оперативной работы
+ */
+val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
 
 /**
  * Инициализация приложения:
@@ -118,13 +120,63 @@ fun inizializSesion(test: String=""): ConnectSecDBase {
     //Проверка таблицы узлов (KnotDbSim)
     val lstKnot: MutableList<LinkDBase> = mutableListOf(KnotDb())
     val countKnot = conn.testTable(lstKnot,false)
-    ErrorPrnt.NORMAL.prn("countEdge = $countKnot")
-    //Проверка таблицы описания (TitleDbSim)
-    val lstTitl: MutableList<LinkDBase> = mutableListOf(TitleDb())
-    val countTitl = conn.testTable(lstTitl,false)
-    ErrorPrnt.NORMAL.prn("countEdge = $countTitl")
+    ErrorPrnt.NORMAL.prn("countKnot = $countKnot")
+    //Проверка таблицы описания (CalendarDbSim)
+    val lstCalnd: MutableList<LinkDBase> = mutableListOf(CalendarDb())
+    val countTitl = conn.testTable(lstCalnd,false)
+    ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
     return conn
 }//inizializSesion
+//----------------Calendar---------------------------
+/**
+ * Чтение календаря из базы с сохранением в локальном списке.
+ * Вначале читаю глобальный (с идентификатором проекта =0),
+ * а затем читаю календари проекта.
+ * Использую статический список календарей: lstCalendar
+ * Должна вызываться перед конвертацией проекта
+ */
+fun readCalendar(idPrj: Int=0){
+    val conn = ConnectSecDBase()
+    lstCalendar.clear()
+    lstCalendar.addAll(conn.read(CalendarDb(0)))
+    if (idPrj>0) lstCalendar.addAll(conn.read(CalendarDb(idPrj)))
+//    lstCalendar.add(CalendarDb())
+//    conn.read(lstCalendar,"idPrj",0)
+//    if (idPrj>0) conn.read(lstCalendar,"idPrj",idPrj)
+    conn.close()
+    CalendarDb.isReadLst=true
+}
+
+/**
+ * Добавление календаря или выдача идентификатора существующего по совпадению имени
+ * Добавление осуществляется как проектный, но идентификатор делаю сквозным
+ */
+fun putCalendar(name: String, idPrjN: Int=0 ): Pair<Int,Int>{
+    if (! CalendarDb.isReadLst) readCalendar(idPrjN)
+    val y = lstCalendar.find { (it as CalendarDb).name.equals(name, true) }
+    if (y!=null) return Pair((y as CalendarDb).idPrj,y.idInPr)
+    var rez=-1
+    for (k in lstCalendar){
+        k as CalendarDb
+//        if (k.idPrj!=idPrjN) continue Пусть идентификатор будет сквозной
+        if (rez<k.idInPr) rez=k.idInPr
+    }
+    val x=CalendarDb()
+    x.idPrj = idPrjN
+    x.idInPr = rez
+    x.name = name
+    x.status = StatusEnm.ACTIV.ordinal +128+8 //Сдан впервые локально
+    x.orderI= rez
+    lstCalendar.add(x)
+    return Pair(idPrjN,rez+1)
+}
+
+fun saveCalendar(){
+
+    val conn = ConnectSecDBase()
+
+    conn.close()
+}
 
 
 //--------------------------------------------------------

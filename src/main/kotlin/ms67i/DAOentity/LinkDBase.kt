@@ -1,7 +1,11 @@
 package ms67i.DAOentity
 
 import ms67i.DAO.ParametrTable
-
+/**
+ *  Используется в вызове классов^
+ *  class CalendarDb()
+ *
+ */
 interface LinkDBase {
     fun paramDAO(): ParametrTable
     fun get(i: Int): Any
@@ -9,6 +13,7 @@ interface LinkDBase {
     fun id(): Long  //используется при UPDATE
     fun orderSql(): String {return "id"}
     fun whereSql(): String
+//    fun lst(): MutableList<LinkDBase>
     /**
      * Создание нового элемента с нулевым конструктором на базе имеющегося
      */

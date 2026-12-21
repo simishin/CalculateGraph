@@ -18,6 +18,7 @@ import kotlin.collections.plusAssign
 import kotlin.collections.sum
 import kotlin.io.use
 import kotlin.ranges.until
+import kotlin.reflect.KClass
 import kotlin.system.exitProcess
 import kotlin.text.equals
 import kotlin.text.isEmpty
@@ -119,10 +120,10 @@ class ConnectSecDBase {//ConnectSecDBase
 //            -2->{println("ERROR initialization Object ${lst.first()::class.simpleName}");  -2 }
             else -> ErrorPrnt.ERRORQ.cod()
         }
-        if ( z==0 ) {
-            lst.add(itm)
-            return 0
-        }
+//        if ( z==0 ) {
+//            lst.add(itm)
+//            return 0
+//        }
         return z
     }
     /**
@@ -492,6 +493,21 @@ class ConnectSecDBase {//ConnectSecDBase
             .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
         return itms.size
     }//readTable-------------------------------------------------------
+
+    fun read(itm: LinkDBase, limit: Int=-1, offset: Int=-1):List<LinkDBase>{
+        val lst = mutableListOf<LinkDBase>()
+        if (connect.isClosed){ ErrorPrnt.CONNECT_CLOSE; return lst }
+        val where = itm.whereSql()
+        val ss=itm.orderSql() + if (limit > 0) when(typeBase){
+            0-> "LIMIT $limit OFFSET $offset"
+            else -> "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+        } else ""
+        val prm = itm.paramDAO()
+        connect.createStatement().executeQuery(
+            "SELECT * FROM ${prm.tabName} $where $ss")
+            .use { rs-> while (rs.next()) lst.add( setObject(itm, rs))}
+        return lst
+    }
 
 }//class ConnectSecDBase ==============================================
 
