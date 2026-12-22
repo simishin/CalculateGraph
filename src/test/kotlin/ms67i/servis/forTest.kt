@@ -230,6 +230,7 @@ fun prnRelationGr(){
     }}
 //------------------------------------------------
 fun prnCalendarLst(s: String=""){
+    println(">>> prnCalendarLst:")
     for ( x in lstCalendar) println(x)
     println("--- lstCalendar.size=${lstCalendar.size} $s")
 }

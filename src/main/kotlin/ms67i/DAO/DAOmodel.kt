@@ -79,7 +79,7 @@ fun inizializSesion(test: String=""): ConnectSecDBase {
     }
     if (istab<0) { //таблицы не существует
         println("--- Create first User ---")
-        conn.createTable(x.parametrDAO, false)
+        conn.createTable(x.parametrDAO)
     } else {    //таблица существует и соответствует
         val y =conn.read(lst)
         for (itm in lst){
@@ -165,19 +165,26 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Pair<Int,Int>{
     x.idPrj = idPrjN
     x.idInPr = rez
     x.name = name
-    x.status = StatusEnm.ACTIV.ordinal +128+8 //Сдан впервые локально
+    x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
     x.orderI= rez
     lstCalendar.add(x)
     return Pair(idPrjN,rez+1)
 }
 
-fun saveCalendar(){
-
-    val conn = ConnectSecDBase()
-
-    conn.close()
+/**
+ * Временная заглушка. Пока не проработаны функция синхронизации зеркал
+ * Просто синхронизирую все подряд.
+ * Результат: количество синхронизаций
+ */
+fun synchronized(itms: MutableList<LinkDBase>): Int{
+    var rez=0
+    for (itm in itms)
+        if ((itm as BaseItem).status.and(BaseItem.SYNCHRON)==0 ){
+            itm.status+=(BaseItem.SYNCHRON)
+            rez++
+        }
+    return rez
 }
-
 
 //--------------------------------------------------------
 fun findNewLocalId(id: Int): Int{

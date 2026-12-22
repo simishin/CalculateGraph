@@ -117,7 +117,7 @@ class BaseItemTest {
         val conn = ConnectSecDBase()
         val istab= conn.isTable(x.parametrDAO)
         println("isTable: _$istab _")
-        if (istab<0) {conn.createTable(x.parametrDAO,false) }
+        if (istab<0) {conn.createTable(x.parametrDAO) }
         conn.prnTableList()
         conn.close()
     }

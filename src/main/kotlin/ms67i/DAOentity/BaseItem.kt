@@ -63,7 +63,14 @@ abstract class BaseItem: LinkDBase {//baseItem
     }
 
     override fun toString(): String {
-        return "BaseItem(id=$id, idPrj=$idPrj, idInPr=$idInPr, status=$status, create=$create, modifi=$modifi, author=$author, order=$orderI)"
+        return "BaseItem( $id: $idPrj`$idInPr =${status.and(SYNCHRON-1)} " +
+                "${if(status.and(UPDATE)==0) "-" else "U"}" +
+                "${if(status.and(MODIFIED)==0) "-" else "M"}" +
+                "${if(status.and(FREEOBJ)==0) "-" else "F"}" +
+                "${if(status.and(LOCALCREATE)==0) "-" else "L"}" +
+                "${if(status.and(REZERV)==0) "-" else "R"}" +
+                "${if(status.and(SYNCHRON)==0) "-" else "S"}" +
+                " ($create / $modifi) $author #$orderI )"
     }
     override fun orderSql(): String{return " ORDER BY orderItm, idInPr "}
     override fun whereSql(): String {
@@ -81,5 +88,33 @@ abstract class BaseItem: LinkDBase {//baseItem
         const val beg=8   //количество занятых позиций для get и set полей объектов
         //параметры для модификации в базовом элементе
         val paramModifi = listOf("status","modifiData","author","orderItm")
+//        const val DELETE= 16384 //удалить из базы(1)
+//        const val INSERT= 8192  //создать в базе(1)
+        const val UPDATE= 4096  //12 обновит в базе
+        const val MODIFIED= 2048//11 обновит в базе ЧАСТИЧНО
+        const val FREEOBJ=1024  //10 идентификатор свободен
+        const val LOCALCREATE=512//9 создан локального
+        const val REZERV=256    //08 зарерервирован
+        const val SYNCHRON=128  //07 объект синхронизован
     }//companion object
 }//class BaseItem
+/*
+1	0-статус объекта ( enum StatusEnm)
+2	1-статус объекта ( enum StatusEnm)
+4	2-статус объекта ( enum StatusEnm)
+8	3-статус объекта ( enum StatusEnm)
+16	- резерв
+32	- резерв
+64	- резерв
+128	-объект не синхронизована/объект синхронизован (0/1)
+
+256	- зарерервирован/используется (0/1)
+512	-объект создан локального/внешнее создание объекта(0/1)
+1024 	- идентификатор занять/свободен (0/1)
+
+2048 	-модифицировать в базе (1)
+4096	-обновит в базе вместе с полями модификации(1)
+8192	-создать в базе(1)
+16384	-удалить из базы(1)
+32768
+ */
