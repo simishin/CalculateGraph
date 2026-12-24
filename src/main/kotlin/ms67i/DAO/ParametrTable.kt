@@ -240,7 +240,7 @@ fun detectTypeColummnTableSQL(typ: String): TypeColumnDbase{
         typ.startsWith("BOOL",true) ->  TypeColumnDbase.TINYINT //BOOL
         typ.startsWith("BLOB",true) ->  TypeColumnDbase.XXXX //BLOB
         typ.startsWith("BIGINT",true) ->TypeColumnDbase.BIGINT   //BIGINT
-        typ.startsWith("bigserial",true) ->TypeColumnDbase.XXXX    //bigserial
+        typ.startsWith("bigserial",true) ->TypeColumnDbase.BIGINT    //bigserial
         typ.startsWith("bytea",true) -> TypeColumnDbase.TINYINT    //bytea
         typ.startsWith("LONGBLOB",true) ->TypeColumnDbase.XXXX //LONGBLOB
         typ.startsWith("LONGTEXT",true) ->TypeColumnDbase.XXXX //LONGTEXT

@@ -228,26 +228,25 @@ fun putResourceQ(name: String, title:String = "", idPrjN: Int=0,
 
     return (y as BaseItem).idInPr
 }
+/**
+ *
+ */
 fun putResource(name: String, title:String = "", idPrjN: Int=0,
                 type:Int=-1,role:Int =-1,unitMeasure:Int=-1,defaultUnit:Int=-1): Int {
     if ((name.isEmpty()) && (title.isEmpty())) return ErrorPrnt.NAME_IS_EMPTY.prn()
-//    val obj= ResourceDb(idPrjN,name)
     if (!ResourceDb.isReadLst) {
-
         readResource(idPrjN)
         println(" Read (putResource) ${lstResource.size}")
     }
-//    var rez = -1 //поиск нового индекса
     var resName:ResourceDb? = null
     var resTitl:ResourceDb? = null
     for (y in lstResource) {
-//        if (rez < (y as BaseItem).idInPr) rez = y.idInPr
-
         if ((y as ResourceDb).name.equals(name, true)) resName=y
-        if ((y as ResourceDb).title.equals(name, true)) resTitl=y
+        if ((y as ResourceDb).title.equals(title, true)) resTitl=y
         if (resTitl!=null && resName!=null) break
     }//for lstResource
-    var x: ResourceDb? = ResourceDb()
+    print("$name $title  ${resName!=null} ${resTitl!=null} ${resTitl===resName}")
+    var x: ResourceDb = ResourceDb()
     when {
         (resTitl == null && resName == null) -> {//Не нацйдено. Создаем
             print(" 00 ")
@@ -261,7 +260,7 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
                 }
             } while (b)
             ResourceDb.lastIndex = i //сохраняю для следующего прохода
-            val x = ResourceDb()
+//            val x = ResourceDb()
             x.idPrj = idPrjN
             x.idInPr = i
             x.status = StatusEnm.ACTIV.ordinal + BaseItem.LOCALCREATE //Сдан впервые локально
@@ -277,21 +276,29 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
             return i
         }
 
-        (resTitl != null && resName == null) -> x = resTitl
-        (resTitl == null && resName != null) -> x = resName
+        (resTitl != null && resName == null) -> {
+            x = resTitl
+            x.name=name
+            print(" N ")
+        }
+        (resTitl == null && resName != null) -> {
+            x = resName
+            x.title=title
+            print(" T ")
+        }
         else -> {
             print(" xx ")
             if (resTitl !== resName){
                 resTitl!!.status += BaseItem.DELETE
             }
-            x = resName
+            x = resName!!
+            x.title=title
         }
     }
-    if (x==null) return ErrorPrnt.ERRORQ.prn()
-    print(" w ")
-    if (type<0) return x.idInPr   //ни чего новенького. Просто возвращаю идентификатор
     print(" e ")
     x.status += BaseItem.UPDATE //Сдан впервые локально
+    if (type<0) return x.idInPr
+    print(" w ")
     x.type = type
     x.role = role
     x.unitMeasure = unitMeasure
