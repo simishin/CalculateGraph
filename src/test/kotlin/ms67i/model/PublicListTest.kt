@@ -1,9 +1,11 @@
 package ms67i.model
 
-import ms67i.Primavera.PrimStringToInt.lstCalendar
+import ms67i.DAO.lstCalendar
+import ms67i.DAO.putCalendar
+//import ms67i.Primavera.PrimStringToInt.lstCalendar
 import ms67i.Primavera.PrimStringToInt.lstWbs
 import ms67i.Primavera.PrimStringToInt.lstWbsCategory
-import ms67i.Primavera.PrimStringToInt.putCalendar
+//import ms67i.Primavera.PrimStringToInt.putCalendar
 import ms67i.Primavera.PrimStringToInt.putWBSCategory
 import ms67i.Primavera.PrimStringToInt.putWBSn
 import org.junit.jupiter.api.Assertions.*
@@ -64,18 +66,17 @@ class PublicListTest {
         for (e in lstWbsCategory){ println(e) }
     }
 
-    @Test
+    @Test //проверен с объектом базы
     fun getLstCalendar() {
         lstCalendar.clear()
-        assertEquals(-2,putCalendar(""))//если пусто
-        assertEquals(-1,putCalendar("calen-1"))//только имя поекта
-        assertEquals(-1,putCalendar("calen-1"))//
-        assertEquals(1,lstCalendar.size)
-        assertEquals(1,putCalendar("calen-1.u1-1"))//
-        assertEquals(2,putCalendar("calen-1.u1-2"))//
-        assertEquals(4,putCalendar("calen-2.u1-1"))//
-        assertEquals(7,putCalendar("calen-3.y3-1.a3-1"))//
-        assertEquals(8,lstCalendar.size)
+        assertEquals(-1, putCalendar(""))//если пусто
+        assertEquals(0,lstCalendar.size)
+        assertEquals(0,putCalendar("calen-1.u1-1"))//
+        assertEquals(1,putCalendar("calen-1.u1-2"))//
+        assertEquals(2,putCalendar("calen-2.u1-1"))//
+        assertEquals(3,putCalendar("calen-3.y3-1.a3-1"))//
+        assertEquals(1,putCalendar("calen-1.u1-2"))//
+        assertEquals(4,lstCalendar.size)
 //        val x = getCalendar("calen-3")
 //        println(">>$x \t${lstCalendar.size}")
         for (e in lstCalendar){ println(e) }

@@ -1,12 +1,12 @@
 package ms67i.DAO
 /**
- * Пакет предназначен для операций с базой данных:
+ * Пакет DAOmodel.kt предназначен для операций с базой данных:
  * 1) Проверка существования таблиц
  * 2) определение идентификатора текущего "автора"
  * 3) сохранение проекта в базу данных (class ProdjectR -> EdgeTask, Knot )
  * 4) извлечение проекта из базы данных
  * 5) нахождение свободных идентификаторов сущностей текущего проекта (fun whatIdDb)
- * 6) хранение опретиной информации: Идентификатор текущего проекта (), идентификатор автора (idAuthor),
+ * 6) хранение оперативной информации: Идентификатор текущего проекта (), идентификатор автора (idAuthor),
  *  количество дней до текущей даты (nowDate) и свободные идентификаторы всех таблиц.
  * 7) хранение списков для оперативного доступа: копия списка проектов class ProjectDb,
  * текущий проект class ProdjectR со списками EdgeTask, Knot и проекты (ProdjectR) для оперативного переключения, интеграции
@@ -21,6 +21,7 @@ import ms67i.DAOentity.MirrorProject
 import ms67i.DAOentity.ProjectDb
 import ms67i.DAOentity.SynchronizationStatus
 import ms67i.DAOentity.CalendarDb
+import ms67i.DAOentity.ResourceDb
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
@@ -52,7 +53,7 @@ var idNewProdject = 0
  * Списки отображения данных базы для оперативной работы
  */
 val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
-
+val lstResource: MutableList<LinkDBase> = mutableListOf(ResourceDb())
 /**
  * Инициализация приложения:
  * 1) Проверка наличия таблиц Пользователей (AuthorDbSim) в базе данных,
@@ -64,36 +65,39 @@ val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
  * 5) Проверка таблицы описания (TitleDbSim)
  * 6) Проверяем таблицу зеркал (MirrorProjectSim)
  */
-fun inizializSesion(test: String=""): ConnectSecDBase {
+fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     idAuthor=0
     val user = if (test.isEmpty()) System.getProperty("user.name") else test
-    val conn = ConnectSecDBase()
-    //Проверка наличия таблиц Пользователей
+    var isNewAutor=true
     val x = AuthorDb()
-    val lst: MutableList<LinkDBase> = mutableListOf(x)
+
+//    val conn = ConnectSecDBase()
+    //Проверка наличия таблиц Пользователей
+
+//    val lst: MutableList<LinkDBase> = mutableListOf(x)
     val istab= conn.isTable(x.parametrDAO)
-    var isAutor=true
+
     if (istab==0){  //не коорректная структура таблицы
         println("Error structure table <Author> in to base ")
-        return conn
+        return ErrorPrnt.STRUCTURE_TABLE_ERROR
     }
     if (istab<0) { //таблицы не существует
         println("--- Create first User ---")
         conn.createTable(x.parametrDAO)
     } else {    //таблица существует и соответствует
-        val y =conn.read(lst)
-        for (itm in lst){
+//        val y =conn.read(lst)
+        for (itm in conn.read(x)){
             val x = itm as AuthorDb
             if (x.name.equals(user,false)) {
                 idAuthor= x.author
-                isAutor=false
+                isNewAutor=false
                 break
             }
             idAuthor = if (itm.author>idAuthor) itm.author+1 else idAuthor
         }
     }
     //если автор не найден, то создаю запись о нем в базе
-    if (isAutor) {
+    if (isNewAutor) {
         x.idPrj = 0
         x.idInPr = 0
         x.status = StatusEnm.ACTIV.ordinal
@@ -108,24 +112,24 @@ fun inizializSesion(test: String=""): ConnectSecDBase {
     }
     ErrorPrnt.NORMAL.prn("=== idAuthor: $idAuthor")
     //Проверка таблицы (MirrorProjectSim) зеркал
-    val countMirr = conn.testTable(lstMirror)
+    val countMirr = conn.testTableAndCreateRead(lstMirror)
     ErrorPrnt.NORMAL.prn("countMirr = $countMirr")
     //Проверка таблицы (ProjectDbSim) проектов
-    val countPrj = conn.testTable(lstProject)
+    val countPrj = conn.testTableAndCreateRead(lstProject)
     ErrorPrnt.NORMAL.prn("countPrj = $countPrj")
     //Проверка таблицы дуг (EdgeDbSim)
     val lstEdge: MutableList<LinkDBase> = mutableListOf(EdgeDb())
-    val countEdge = conn.testTable(lstEdge,false)
+    val countEdge = conn.testTableAndCreateRead(lstEdge,false)
     ErrorPrnt.NORMAL.prn("countEdge = $countEdge")
     //Проверка таблицы узлов (KnotDbSim)
     val lstKnot: MutableList<LinkDBase> = mutableListOf(KnotDb())
-    val countKnot = conn.testTable(lstKnot,false)
+    val countKnot = conn.testTableAndCreateRead(lstKnot,false)
     ErrorPrnt.NORMAL.prn("countKnot = $countKnot")
     //Проверка таблицы описания (CalendarDbSim)
-    val lstCalnd: MutableList<LinkDBase> = mutableListOf(CalendarDb())
-    val countTitl = conn.testTable(lstCalnd,false)
+//    val lstCalnd: MutableList<LinkDBase> = mutableListOf(CalendarDb())
+    val countTitl = conn.testTableAndCreateRead(lstCalendar,false)
     ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
-    return conn
+    return ErrorPrnt.NORMAL
 }//inizializSesion
 //----------------Calendar---------------------------
 /**
@@ -140,9 +144,6 @@ fun readCalendar(idPrj: Int=0){
     lstCalendar.clear()
     lstCalendar.addAll(conn.read(CalendarDb(0)))
     if (idPrj>0) lstCalendar.addAll(conn.read(CalendarDb(idPrj)))
-//    lstCalendar.add(CalendarDb())
-//    conn.read(lstCalendar,"idPrj",0)
-//    if (idPrj>0) conn.read(lstCalendar,"idPrj",idPrj)
     conn.close()
     CalendarDb.isReadLst=true
 }
@@ -150,17 +151,22 @@ fun readCalendar(idPrj: Int=0){
 /**
  * Добавление календаря или выдача идентификатора существующего по совпадению имени
  * Добавление осуществляется как проектный, но идентификатор делаю сквозным
+ * Результат: возвращаю идентификатор (сквозной) внутритроектный
  */
-fun putCalendar(name: String, idPrjN: Int=0 ): Pair<Int,Int>{
+fun putCalendar(name: String, idPrjN: Int=0 ): Int{
+    if (name.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
+//    val x= CalendarDb(idPrjN,name)
     if (! CalendarDb.isReadLst) readCalendar(idPrjN)
     val y = lstCalendar.find { (it as CalendarDb).name.equals(name, true) }
-    if (y!=null) return Pair((y as CalendarDb).idPrj,y.idInPr)
+//    val y = lstCalendar.find { it.compareBl(x) }
+    if (y!=null) return (y as BaseItem).idInPr
     var rez=-1
     for (k in lstCalendar){
-        k as CalendarDb
+        k as BaseItem
 //        if (k.idPrj!=idPrjN) continue Пусть идентификатор будет сквозной
         if (rez<k.idInPr) rez=k.idInPr
     }
+    rez++
     val x=CalendarDb()
     x.idPrj = idPrjN
     x.idInPr = rez
@@ -168,8 +174,131 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Pair<Int,Int>{
     x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
     x.orderI= rez
     lstCalendar.add(x)
-    return Pair(idPrjN,rez+1)
+    return rez
 }
+/**
+ * Чтение календаря из базы с сохранением в локальном списке.
+ * Вначале читаю глобальный (с идентификатором проекта =0),
+ * а затем читаю календари проекта.
+ * Использую статический список календарей: lstCalendar
+ * Должна вызываться перед конвертацией проекта
+ */
+fun readResource(idPrj: Int=0){
+    val conn = ConnectSecDBase()
+    lstResource.clear()
+//    lstResource.addAll(conn.read(ResourceDb(-1)))//читаю все подряд
+    lstResource.addAll(conn.read(ResourceDb(0)))
+    if (idPrj>0) lstResource.addAll(conn.read(ResourceDb(idPrj)))
+    conn.close()
+    ResourceDb.isReadLst=true
+}
+
+fun putResourceQ(name: String, title:String = "", idPrjN: Int=0,
+        type:Int=-1,role:Int =-1,unitMeasure:Int=-1,defaultUnit:Int=-1): Int{
+    if ((name.isEmpty())&&(title.isEmpty())) return ErrorPrnt.NAME_IS_EMPTY.prn()
+//    val obj= ResourceDb(idPrjN,name)
+    if (! ResourceDb.isReadLst) readResource(idPrjN)
+//    println("~~~~~~${lstResource.first()::class} ")
+    val y: LinkDBase? = lstResource.find {
+        (name.equals((it as ResourceDb).name, true)) or (title.equals((it as ResourceDb).title, true))  }
+    if (y==null) {//элемент не найден добавляю новый
+        //Поиск свободного локального идентификатора
+        var rez = -1
+        for (k in lstResource) {
+            k as BaseItem
+//        if (k.idPrj!=idPrjN) continue Пусть идентификатор будет сквозной
+            if (rez < k.idInPr) rez = k.idInPr
+        }
+        rez++
+        println("Add ResourceDb $rez ")
+        val x = ResourceDb()
+        x.idPrj = idPrjN
+        x.idInPr = rez
+        x.status = StatusEnm.ACTIV.ordinal + BaseItem.LOCALCREATE //Сдан впервые локально
+        x.orderI = rez
+        x.name = name
+        x.title = title
+        x.type = type
+        x.role = role
+        x.unitMeasure = unitMeasure
+        x.defaultUnit = defaultUnit
+        lstResource.add(x)
+        return rez
+    } //Элемент обнаружился. Разбираюсь что делать.
+
+    return (y as BaseItem).idInPr
+}
+fun putResource(name: String, title:String = "", idPrjN: Int=0,
+                type:Int=-1,role:Int =-1,unitMeasure:Int=-1,defaultUnit:Int=-1): Int {
+    if ((name.isEmpty()) && (title.isEmpty())) return ErrorPrnt.NAME_IS_EMPTY.prn()
+//    val obj= ResourceDb(idPrjN,name)
+    if (!ResourceDb.isReadLst) {
+
+        readResource(idPrjN)
+        println(" Read (putResource) ${lstResource.size}")
+    }
+//    var rez = -1 //поиск нового индекса
+    var resName:ResourceDb? = null
+    var resTitl:ResourceDb? = null
+    for (y in lstResource) {
+//        if (rez < (y as BaseItem).idInPr) rez = y.idInPr
+
+        if ((y as ResourceDb).name.equals(name, true)) resName=y
+        if ((y as ResourceDb).title.equals(name, true)) resTitl=y
+        if (resTitl!=null && resName!=null) break
+    }//for lstResource
+    var x: ResourceDb? = ResourceDb()
+    when {
+        (resTitl == null && resName == null) -> {//Не нацйдено. Создаем
+            print(" 00 ")
+            var i = ResourceDb.lastIndex - 1
+            var b = false
+            do {
+                i++
+                b = false
+                for (e in lstResource) if ((e as BaseItem).idInPr == i) {
+                    b = true; break
+                }
+            } while (b)
+            ResourceDb.lastIndex = i //сохраняю для следующего прохода
+            val x = ResourceDb()
+            x.idPrj = idPrjN
+            x.idInPr = i
+            x.status = StatusEnm.ACTIV.ordinal + BaseItem.LOCALCREATE //Сдан впервые локально
+            x.orderI = i
+            x.name = name
+            x.title = title
+            x.type = type
+            x.role = role
+            x.unitMeasure = unitMeasure
+            x.defaultUnit = defaultUnit
+            lstResource.add(x)
+//            lstResource.plus(x)
+            return i
+        }
+
+        (resTitl != null && resName == null) -> x = resTitl
+        (resTitl == null && resName != null) -> x = resName
+        else -> {
+            print(" xx ")
+            if (resTitl !== resName){
+                resTitl!!.status += BaseItem.DELETE
+            }
+            x = resName
+        }
+    }
+    if (x==null) return ErrorPrnt.ERRORQ.prn()
+    print(" w ")
+    if (type<0) return x.idInPr   //ни чего новенького. Просто возвращаю идентификатор
+    print(" e ")
+    x.status += BaseItem.UPDATE //Сдан впервые локально
+    x.type = type
+    x.role = role
+    x.unitMeasure = unitMeasure
+    x.defaultUnit = defaultUnit
+    return x.idInPr
+}
+
 
 /**
  * Временная заглушка. Пока не проработаны функция синхронизации зеркал
@@ -180,7 +309,7 @@ fun synchronized(itms: MutableList<LinkDBase>): Int{
     var rez=0
     for (itm in itms)
         if ((itm as BaseItem).status.and(BaseItem.SYNCHRON)==0 ){
-            itm.status+=(BaseItem.SYNCHRON)
+            itm.status+=(BaseItem.SYNCHRON)+ BaseItem.MODIFIED
             rez++
         }
     return rez

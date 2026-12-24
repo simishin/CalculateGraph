@@ -20,16 +20,20 @@ class CalendarDb()  : BaseItem() {//AuthorDb
     var name: String = ""       //7 псевдоним
     var parameterCalendar: String = ""   //8 описание
     constructor(idPrj: Int) : this() { this.idPrj=idPrj }
+    constructor(idPrj: Int, name: String) : this() { this.idPrj=idPrj; this.name=name }
 
     companion object {
         val parametrDAO =
             ParametrTable("CalendarDbSim${paramBase}name:varchar064*n,parameterCalendar:varchar0254*n")
         //флаг почтения, обновления списка в памяти данными из базы
         var isReadLst: Boolean = false
-        val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
+//        val lst: MutableList<LinkDBase> = mutableListOf(CalendarDb())
     }
-    fun lst(): MutableList<LinkDBase> {return lstCalendar}
+//    fun lst(): MutableList<LinkDBase> {return lstCalendar}
 
+    override fun compareBl(obl: LinkDBase): Boolean {
+        return name.equals((obl as CalendarDb).name, true)
+    }
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return CalendarDb() }
 

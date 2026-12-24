@@ -57,8 +57,8 @@ class BaseItemTest {
         b = ParametrTable(",id:int*ip,objToString:varchar0101,typeError:int")
         assertEquals(-7,conn.isTable(b)) //Table name isEmpty:()
         val x = AuthorDb()
-        val l: MutableList<LinkDBase> = mutableListOf(x)
-        val y =conn.isTable(l)
+//        val l: MutableList<LinkDBase> = mutableListOf(x)
+        val y =conn.isTable(x.parametrDAO)
 
         println("==$y")
     }
@@ -128,11 +128,9 @@ class BaseItemTest {
     fun testE() {
         val conn = ConnectSecDBase()
         val x = AuthorDb()
-        val lst: MutableList<LinkDBase> =  ArrayList<LinkDBase>()
-        lst.add(x)
-        val y =conn.read(lst)
+        val lst: MutableList<LinkDBase> = conn.read(x).toMutableList()
         for (e in lst) println("${e.toString()}  ")
-        println("=${y}")
+        println("=${lst.size}")
 
         x.set(0,12L)
         x.set(1,20)
@@ -156,10 +154,7 @@ class BaseItemTest {
     @Test
     fun testF() {
         val conn = ConnectSecDBase()
-        val lst: MutableList<LinkDBase> = mutableListOf(AuthorDb())
-        val y =conn.read(lst)
-        for (e in lst) println("${e.toString()}  ")
-        println("=${y}")
+        for (e in conn.read(AuthorDb())) println("${e.toString()}  ")
         conn.close()
     }
     /**
@@ -167,12 +162,10 @@ class BaseItemTest {
      */
     @Test
     fun testG() {
-        val conn =inizializSesion()
-        val lst: MutableList<LinkDBase> = mutableListOf(AuthorDb())
-//        val conn = ConnectSecDBase()
-        val y =conn.read(lst)
-        for (e in lst) println("${e.toString()}  ")
-        println("=${y}")
+        val conn = ConnectSecDBase()
+        val z =inizializSesion(conn)
+        println("==$z")
+        for (e in conn.read(AuthorDb())) println("${e.toString()}  ")
         conn.close()
     }
 
@@ -195,15 +188,12 @@ class BaseItemTest {
         val conn = ConnectSecDBase()
         val x = AuthorDb()
         x.idPrj=0
-        val lst: MutableList<LinkDBase> = mutableListOf(x)
-        val i =conn.read(lst)
-        println("=${i}")
+        val lst: MutableList<LinkDBase> = conn.read(x).toMutableList()
         val k= lst.first() as AuthorDb
         k.status++
         conn.update(k)
-        val j =conn.read(lst)
-        for (e in lst) println("${e.toString()}  ")
-        println("=${j}")
+        println(">>>>>>>>>>")
+        for (e in conn.read(AuthorDb())) println("${e.toString()}  ")
         conn.close()
     }
     /**

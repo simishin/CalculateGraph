@@ -1,10 +1,8 @@
 package ms67i.DAO
 
-import ms67i.DAO.idAuthor
 import ms67i.DAOentity.BaseItem
 import ms67i.DAOentity.ErrorPrnt
 import ms67i.DAOentity.LinkDBase
-import ms67i.utilits.nowData
 import ms67i.utilits.secondsNowInt
 //import sun.jvm.hotspot.HelloWorld.e
 import java.sql.*
@@ -14,15 +12,12 @@ import java.util.*
 import kotlin.collections.first
 import kotlin.collections.forEachIndexed
 import kotlin.collections.joinToString
-import kotlin.collections.plusAssign
 import kotlin.collections.sum
 import kotlin.io.use
 import kotlin.ranges.until
-import kotlin.reflect.KClass
 import kotlin.system.exitProcess
 import kotlin.text.equals
 import kotlin.text.isEmpty
-import kotlin.to
 import kotlin.use
 
 /**
@@ -102,11 +97,14 @@ class ConnectSecDBase {//ConnectSecDBase
         }
     }//prnTableList
 
-    fun testTableAndCreate(itm: LinkDBase): Int{
-        val x = isTable(itm)
-        return if(x==ErrorPrnt.TABLE_NOT_FOUND.cod())
-            createTable(itm) else x
-    }
+    /**
+     * Результат: при создании таблицы возвращается ErrorPrnt.NORMAL.cod()
+     */
+//    fun testTableAndCreate(itm: LinkDBase): Int{
+//        val x = isTable(itm.paramDAO())
+//        return if(x==ErrorPrnt.TABLE_NOT_FOUND.cod())
+//            createTable(itm.paramDAO()) else x
+//    }
     /**
      * Контроль таблиц при инициализации проекта.
      * Если таблица есть, то считываю данные и возвращаю количество считанных сток,
@@ -115,10 +113,10 @@ class ConnectSecDBase {//ConnectSecDBase
      * Если конест потерян, то -4
      * Если первый объект не инициализирован, то -3
      */
-    fun testTable(lst: MutableList<LinkDBase>,readDb: Boolean=true): Int {
-        val z = when(isTable(lst)){
+    fun testTableAndCreateRead(lst: MutableList<LinkDBase>, readDb: Boolean=true): Int {
+        val z = when(isTable(lst.first().paramDAO())){
             ErrorPrnt.NORMAL.cod()->if (readDb) read(lst) else 0
-            ErrorPrnt.TABLE_NOT_FOUND.cod()->createTable(lst)
+            ErrorPrnt.TABLE_NOT_FOUND.cod()->createTable(lst.first().paramDAO())
             else -> ErrorPrnt.ERRORQ.cod()
         }
         return z
@@ -129,7 +127,9 @@ class ConnectSecDBase {//ConnectSecDBase
     fun clearTable(itm: LinkDBase):Int {
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.prn()
         var rez=0
-        val sql = "DELETE TABLE ${itm.paramDAO().tabName}"
+//        val sql = "DELETE TABLE ${itm.paramDAO().tabName}"
+        val sql = "DELETE FROM ${itm.paramDAO().tabName}"
+
         try {
             connect.use { connection -> rez=connection.createStatement().executeUpdate(sql) }
         } catch (e: SQLException) { return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
@@ -189,8 +189,6 @@ class ConnectSecDBase {//ConnectSecDBase
      * Параметр: имя таблицы, строка параметров полелй
      * Результат: ИСТИНА, если нормально создалась
      */
-    fun createTable(itms: List<LinkDBase>): Int { return createTable(itms.first().paramDAO()) }
-    fun createTable(itm:LinkDBase): Int { return createTable(itm.paramDAO()) }
     fun createTable(paramTable: ParametrTable): Int{
         if ( paramTable.tabName.isEmpty()) return ErrorPrnt.TABL_NAME_ISEMPTY.prn()
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.prn()
@@ -204,9 +202,6 @@ class ConnectSecDBase {//ConnectSecDBase
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return ErrorPrnt.NORMAL.cod()
     }//createTable
-
-    fun isTable(itms: List<LinkDBase>): Int { return isTable(itms.first().paramDAO()) }
-    fun isTable(itm: LinkDBase): Int { return isTable(itm.paramDAO()) }
     /**
      * Проверяет наличие таблицы и соответствие ее структуры
      * @param paramTable информация о таблице
@@ -270,10 +265,10 @@ class ConnectSecDBase {//ConnectSecDBase
      * Изменить статус объекта и дату модификации
      */
     fun modifyStatus(itms: MutableList<LinkDBase>): Int {
+        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val itme=itms.first()
         val sql =  itme.paramDAO().chageStatus
-//        println(">>>update $sql")
         var rez: Int=0
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
@@ -288,10 +283,11 @@ class ConnectSecDBase {//ConnectSecDBase
                 rez = stmt.executeBatch().sum()
             }
             connect.commit()
+            for (itm in itms) //сбрасываю флаг, если запись прошла без сбоев
+                if ((itm as BaseItem).status.and(BaseItem.MODIFIED) != 0)
+                    itm.status-=BaseItem.MODIFIED
         } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
             connect.rollback()  //откат транзакции
-//            return -2
             return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
@@ -303,17 +299,15 @@ class ConnectSecDBase {//ConnectSecDBase
      * кроме идентификатора проекта, идентификатора внутри проекта и даты создания.
      */
     fun update(itms: MutableList<LinkDBase>): Int {
+        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val itme=itms.first()
         val sql =  itme.paramDAO().updateSql
-//        println(">>>update $sql")
         var rez: Int=0
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
                 for (itm in itms){
-//                    getObject(itm,stmt)
-//                    stmt.setLong(i,itm.id())
                     getObjModifi(itm,stmt)
                     stmt.addBatch()
                 }
@@ -321,19 +315,17 @@ class ConnectSecDBase {//ConnectSecDBase
             }
             connect.commit()
         } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
             connect.rollback()  //откат транзакции
-//            return -2
             return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }//update
 
     fun updateLst(itms: MutableList<LinkDBase>): Int {
+        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val itme=itms.first()
         val sql =  itme.paramDAO().updateSql
-//        println(">>>update $sql")
         var rez: Int=0
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
@@ -341,17 +333,18 @@ class ConnectSecDBase {//ConnectSecDBase
                 for (itm in itms){
                     if ((itm as BaseItem).id < 0) continue //обход для новых
                     if (itme::class != itm::class) continue //обход по несовпадению типов
-                    if (itm.status.and(BaseItem.UPDATE) == 0) continue //обход для
+                    if (itm.status < BaseItem.UPDATE) continue //обход для
                     getObjModifi(itm,stmt)
                     stmt.addBatch()
                 }
                 rez = stmt.executeBatch().sum()
             }
             connect.commit()
+            for (itm in itms) //сбрасываю флаг, если запись прошла без сбоев
+                if ((itm as BaseItem).status>=BaseItem.UPDATE)
+                    itm.status=itm.status.and((BaseItem.UPDATE+BaseItem.MODIFIED).inv())
         } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
             connect.rollback()  //откат транзакции
-//            return -2
             return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
@@ -364,7 +357,6 @@ class ConnectSecDBase {//ConnectSecDBase
     fun update(itm: LinkDBase): Int {
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val sql =  itm.paramDAO().modifiSql
-//        println(">>>update $sql")
         var rez: Int=0
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
@@ -374,38 +366,12 @@ class ConnectSecDBase {//ConnectSecDBase
             }
             connect.commit()
         } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
             connect.rollback()  //откат транзакции
-//            return -2
             return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }//update
-    /**
-     * Старая версия изменения одного элемента на основе fun getObject
-     * (чистое копирование параметров элемента в базу по идентификатору)
-     */
-//    fun updateQ(itm: LinkDBase): Int {
-//        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
-//        val sql =  itm.paramDAO().updateSql
-//        val i = itm.paramDAO().countCol+1
-//        println(">>>update $i: $sql")
-//        var rez: Int=0
-//        try {
-//            connect.setAutoCommit(false) // Отключаем автокоммит
-//            connect.prepareStatement(sql).use { stmt ->
-//                getObject(itm,stmt)
-//                stmt.setLong(i,itm.id())
-//                rez=stmt.executeUpdate()
-//            }
-//            connect.commit()
-//        } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
-//            connect.rollback()  //откат транзакции
-//            return -2
-//        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
-//        return rez
-//    }//update
+
     /**
      * Добавление элемента в базу с автоматическим заполнением полей
      * автора, даты создания и модификации. (Идентификатор генерируется базой)
@@ -413,7 +379,6 @@ class ConnectSecDBase {//ConnectSecDBase
     fun insert(itm: LinkDBase): Int {
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val sql =  itm.paramDAO().insertSql
-//        println("=>>> ${sql}")
         var rowsCount: Int = -1
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
@@ -422,70 +387,22 @@ class ConnectSecDBase {//ConnectSecDBase
             }
             connect.commit()
         } catch (e: SQLException) {
-//            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
-//            return -2
+            connect.rollback()  //откат транзакции
             return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rowsCount
     }
     /**
-     * Старая версия добавления одного элемента на основе fun getObject
-     * (чистое копирование элемента в базу, кроме идентификатора)
-     */
-//    fun insertQ(itm: LinkDBase): Int {
-//        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
-//        val sql =  itm.paramDAO().insertSql
-////        println("=>>> ${sql}")
-//        var rowsCount: Int = -1
-//        try {
-//            connect.setAutoCommit(false) // Отключаем автокоммит
-//            connect.prepareStatement(sql).use { stmt ->
-//                    rowsCount = getObject(itm,stmt).executeUpdate()
-//                }
-//            connect.commit()
-//        } catch (e: SQLException) { return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
-//        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
-//        return rowsCount
-//    }
-    /**
-     * Добавление списка элементов в базу с автоматическим заполнением полей
+     * Добавление только вновь созданных элементов из общего списка элементов
+     * в базу с автоматическим заполнением полей
      * автора, даты создания и модификации. (Идентификатор генерируется базой)
      */
     fun insert(itms: MutableList<LinkDBase>): Int{
         if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
         if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
-        val sql = itms.first().paramDAO().insertSql
-        var rowsCount: Int = -1
-//        println("=>>> ${sql}")
-        try {
-            connect.setAutoCommit(false) // Отключаем автокоммит
-            connect.prepareStatement(sql).use { stmt ->
-                    for (itm in itms) getObjCreat(itm,stmt).addBatch()
-                    rowsCount = stmt.executeBatch().sum()
-                }
-            connect.commit()
-        } catch (e: SQLException) {
-            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
-            connect.rollback()  //откат транзакции
-            return -2
-        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex)
-        } finally {
-//            if (close){connect.close(); println("Conect CLOSE")}
-        }
-        return rowsCount
-    }//insert
-
-    /**
-     * Сохранение в базе только вновь созданных элементов из общего списка.
-     * Проверяю по отрицательному идентификатору
-     */
-    fun insertLst(itms: MutableList<LinkDBase>): Int{
-        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
-        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
         val firstItm=itms.first()
         val sql = itms.first().paramDAO().insertSql
         var rowsCount: Int = -1
-//        println("=>>> ${sql}")
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
@@ -504,50 +421,51 @@ class ConnectSecDBase {//ConnectSecDBase
         return rowsCount
     }//insert
     /**
-     * Чтение содержимого таблицы
-     */
-
-    /**
-     * Чтение таблицы данных.
+     * Чтение содержимого таблицы данных.
      * Исходные данные: массив элементов содержащий один элемент по которому определяется класс
      * Результат: количество считанных объектов или отрицательный код ошибки
      */
-
-    fun read(itms: MutableList<LinkDBase>, nameWh: String, idWh: Int, limit: Int=-1, offset: Int=-1): Int{
-        if (nameWh.isEmpty() or ( idWh <0 )) return ErrorPrnt.SQL_WHEN_ISNOT.prn()
-        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
-        val itm = itms.first()
-        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
-        val ss= if (limit > 0) when(typeBase){
-            0-> "ORDER BY id LIMIT $limit OFFSET $offset"
-            else -> "ORDER BY id OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
-        } else ""
-        val prm = itm.paramDAO()
-        itms.clear()
-        connect.createStatement().executeQuery(
-            "SELECT * FROM ${prm.tabName} WHERE $nameWh = $idWh $ss")
-            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
-        return itms.size
-    }//readTable-------------------------------------------------------
+//    fun read(itms: MutableList<LinkDBase>, nameWh: String, idWh: Int, limit: Int=-1, offset: Int=-1): Int{
+//        if (nameWh.isEmpty() or ( idWh <0 )) return ErrorPrnt.SQL_WHEN_ISNOT.prn()
+//        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
+//        val itm = itms.first()
+//        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
+//        val ss= if (limit > 0) when(typeBase){
+//            0-> "ORDER BY id LIMIT $limit OFFSET $offset"
+//            else -> "ORDER BY id OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+//        } else ""
+//        val prm = itm.paramDAO()
+//        itms.clear()
+//        connect.createStatement().executeQuery(
+//            "SELECT * FROM ${prm.tabName} WHERE $nameWh = $idWh $ss")
+//            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
+//        return itms.size
+//    }//readTable-------------------------------------------------------
 
     fun read(itms: MutableList<LinkDBase>, limit: Int=-1, offset: Int=-1): Int{
         if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
+        if (connect.isClosed){ return ErrorPrnt.CONNECT_CLOSE.prn()}
         val itm = itms.first()
-        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
-        val where = itm.whereSql()
-        val ss=itm.orderSql() + if (limit > 0) when(typeBase){
-            0-> "LIMIT $limit OFFSET $offset"
-            else -> "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
-        } else ""
-        val prm = itm.paramDAO()
         itms.clear()
-        connect.createStatement().executeQuery(
-            "SELECT * FROM ${prm.tabName} $where $ss")
-            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
+        val x= read(itm, limit, offset)
+        println("Read clear <${itm::class.simpleName}> size: ${x.size}")
+        itms.plus(x)
+
+//        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.cod()
+//        val where = itm.whereSql()
+//        val ss=itm.orderSql() + if (limit > 0) when(typeBase){
+//            0-> "LIMIT $limit OFFSET $offset"
+//            else -> "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+//        } else ""
+//        val prm = itm.paramDAO()
+//        itms.clear()
+//        connect.createStatement().executeQuery(
+//            "SELECT * FROM ${prm.tabName} $where $ss")
+//            .use { rs-> while (rs.next()) itms.add( setObject(itm, rs))}
         return itms.size
     }//readTable-------------------------------------------------------
 
-    fun read(itm: LinkDBase, limit: Int=-1, offset: Int=-1):List<LinkDBase>{
+    fun read(itm: LinkDBase, limit: Int=-1, offset: Int=-1):MutableList<LinkDBase>{
         val lst = mutableListOf<LinkDBase>()
         if (connect.isClosed){ ErrorPrnt.CONNECT_CLOSE; return lst }
         val where = itm.whereSql()

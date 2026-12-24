@@ -1,6 +1,7 @@
 package ms67i.servis
 
 import ms67i.DAO.lstCalendar
+import ms67i.DAO.lstResource
 import ms67i.Graph.PrimToGraph.convertPrimaveraFormatToGraphD
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.Knot
@@ -234,7 +235,11 @@ fun prnCalendarLst(s: String=""){
     for ( x in lstCalendar) println(x)
     println("--- lstCalendar.size=${lstCalendar.size} $s")
 }
-
+fun prnResourceLst(s: String=""){
+    println("*** prnResourceLst:")
+    for ( x in lstResource) println(x)
+    println("--- lstResource.size=${lstResource.size} $s")
+}
 //-------------------------------------------------------------------------
 fun addTaskPrim(id: Int)
     {addTaskPrim(id,7,TskTypEnm.Task,

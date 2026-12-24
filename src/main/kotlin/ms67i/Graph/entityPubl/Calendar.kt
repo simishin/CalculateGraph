@@ -1,5 +1,8 @@
 package ms67i.Graph.entityPubl
 
+/**
+ * 231226 выведен из работы и замещен class CalendarDb(): BaseItem()
+ */
 import ms67i.utilits.IdFieldObj
 import kotlin.math.ceil
 

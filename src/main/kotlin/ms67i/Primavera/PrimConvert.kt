@@ -1,11 +1,12 @@
 package ms67i.Primavera
 
+import ms67i.DAO.putCalendar
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.Graph.entityPubl.WBS
 import ms67i.Primavera.PrimStringToInt.addListRelation
 import ms67i.Primavera.PrimStringToInt.lstTaskDscr
 import ms67i.Primavera.PrimStringToInt.lstWbs
-import ms67i.Primavera.PrimStringToInt.putCalendar
+//import ms67i.Primavera.PrimStringToInt.putCalendar
 import ms67i.Primavera.PrimStringToInt.putResourse
 import ms67i.Primavera.PrimStringToInt.putWBSCategory
 import ms67i.Primavera.PrimStringToInt.putWBSn
@@ -386,7 +387,7 @@ object PrimConvert {
                 itm.durationRem,
                 itm.durationRem,
                 itm.duratType,
-                putCalendar(itm.calendar),
+                putCalendar(itm.calendar), //replace 231226
                 p.translData( itm.dataConsPrm),
                 p.translData( itm.dataConsSec),
                 p.translData( itm.dataActStr),

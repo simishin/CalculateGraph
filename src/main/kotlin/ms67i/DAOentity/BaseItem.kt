@@ -64,8 +64,9 @@ abstract class BaseItem: LinkDBase {//baseItem
 
     override fun toString(): String {
         return "BaseItem( $id: $idPrj`$idInPr =${status.and(SYNCHRON-1)} " +
-                "${if(status.and(UPDATE)==0) "-" else "U"}" +
-                "${if(status.and(MODIFIED)==0) "-" else "M"}" +
+                "${if(status.and(DELETE)==0) "_" else "D"}" +
+                "${if(status.and(UPDATE)==0) "_" else "U"}" +
+                "${if(status.and(MODIFIED)==0) "_" else "M"}" +
                 "${if(status.and(FREEOBJ)==0) "-" else "F"}" +
                 "${if(status.and(LOCALCREATE)==0) "-" else "L"}" +
                 "${if(status.and(REZERV)==0) "-" else "R"}" +
@@ -90,6 +91,7 @@ abstract class BaseItem: LinkDBase {//baseItem
         val paramModifi = listOf("status","modifiData","author","orderItm")
 //        const val DELETE= 16384 //удалить из базы(1)
 //        const val INSERT= 8192  //создать в базе(1)
+        const val DELETE= 8192 //удалить из базы(1)
         const val UPDATE= 4096  //12 обновит в базе
         const val MODIFIED= 2048//11 обновит в базе ЧАСТИЧНО
         const val FREEOBJ=1024  //10 идентификатор свободен

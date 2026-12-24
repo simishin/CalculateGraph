@@ -59,6 +59,10 @@ enum class ErrorPrnt {
     NO_FREE_IDENTIFIER{//12
     override fun prn(x: Any, s: String): Int{
         println("no free identifier:(${x}) $s");
+        return -ordinal; }},
+    NAME_IS_EMPTY{//13
+    override fun prn(x: Any, s: String): Int{
+        println("Name isEmpty:(${x}) $s");
         return -ordinal; }};
     abstract fun prn(x: Any ="", s: String=""): Int
     fun cod(): Int{ return -ordinal}

@@ -9,7 +9,6 @@ import ms67i.utilits.nowData
 import ms67i.utilits.nowDataLong
 import ms67i.utilits.secondsNowInt
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -31,25 +30,33 @@ class CalendarDbTest {
     fun getTabel() {
         val conn = ConnectSecDBase()
         val x=CalendarDb()
-        val a= conn.testTableAndCreate(x)
+        val a= conn.testTableAndCreateRead(mutableListOf(x),false)
         println("--- ($a)")
         if (a != ErrorPrnt.NORMAL.cod()) return
 
 //        for ( x in conn.read(x)) println(x)
 
-        putCalendar("afgx_Calendar",2)
+        val  y = putCalendar("asvW_Calendar",2)
+        println("== id:$y")
         synchronized(lstCalendar)
         prnCalendarLst()
 
-        val  z =conn.insertLst(lstCalendar)
+        val  z =conn.insert(lstCalendar)
         println(">>> Insert=$z")
 //        for ( x in conn.read(x)) println(x)
+        val  у =conn.modifyStatus(lstCalendar)
+        println(">>> Modifi=$у")
+
+
 
         conn.close()
     }
 
-//    @Test
-//    fun setTabel() {
-//    }
+    @Test
+    fun ClearTabel() {
+        val conn = ConnectSecDBase()
+        val  z = conn.clearTable(CalendarDb())
+        println("==$z")
+    }
 
 }

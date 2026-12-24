@@ -2,9 +2,16 @@ package ms67i.DAOentity
 
 import ms67i.DAO.ParametrTable
 /**
- *  Используется в вызове классов^
+ *  Используется в вызове классов:
+ *  abstract class BaseItem
+ *  class AuthorDb() : BaseItem()
+ *  class ProjectDb: BaseItem()
  *  class CalendarDb()
- *
+ *  class ResourceDb()  : BaseItem()
+ *  class EdgeDb: BaseItem()
+ *  class KnotDb :BaseItem()
+ *  class CellErrorQ : LinkDBase
+ *  class TitleDb()  : BaseItem()
  */
 interface LinkDBase {
     fun paramDAO(): ParametrTable
@@ -13,6 +20,7 @@ interface LinkDBase {
     fun id(): Long  //используется при UPDATE
     fun orderSql(): String {return "id"}
     fun whereSql(): String
+    fun compareBl(obl: LinkDBase):Boolean  {return false }
 //    fun lst(): MutableList<LinkDBase>
     /**
      * Создание нового элемента с нулевым конструктором на базе имеющегося

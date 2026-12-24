@@ -1,6 +1,6 @@
 package ms67i.Primavera
 
-import ms67i.Graph.entityPubl.Calendar
+//import ms67i.Graph.entityPubl.Calendar
 import ms67i.Graph.entityPubl.IdTree
 import ms67i.Graph.entityPubl.Prodject
 import ms67i.Graph.entityPubl.Resourse
@@ -28,7 +28,7 @@ object PrimStringToInt {
     var lstWbs: ArrayList<IdFieldObj> = ArrayList<IdFieldObj>()//список WBS
     var lstResurs = ArrayList<IdFieldObj>()//основных ресурсов
     var lstWbsCategory = ArrayList<IdFieldObj>()//категорий WBS
-    var lstCalendar = ArrayList<IdFieldObj>()//список календарей
+//    var lstCalendar = ArrayList<IdFieldObj>()//список календарей
 
     //------------------------------------------------------------------------
 
@@ -95,9 +95,10 @@ object PrimStringToInt {
         return putTree(name, WBS(),lstWbs, descript)
     }
 
-    fun putCalendar( name: String, descript: String=""): Int{
-        return putTree(name, Calendar(),lstCalendar, descript)
-    }
+    //replaze : DAOmodel.kt fun putCalendar(name: String, idPrjN: Int=0 )
+//    fun putCalendar( name: String, descript: String=""): Int{
+//        return putTree(name, Calendar(),lstCalendar, descript)
+//    }
 
 
 //-------------------------------------------------------
