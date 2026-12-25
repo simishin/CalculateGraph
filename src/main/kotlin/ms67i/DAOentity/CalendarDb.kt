@@ -31,7 +31,7 @@ class CalendarDb()  : BaseItem() {//AuthorDb
     }
 //    fun lst(): MutableList<LinkDBase> {return lstCalendar}
 
-    override fun compareBl(obl: LinkDBase): Boolean {
+    override fun isEquivalent(obl: LinkDBase): Boolean {
         return name.equals((obl as CalendarDb).name, true)
     }
     override fun paramDAO(): ParametrTable { return parametrDAO }

@@ -73,7 +73,7 @@ class CellErrorQ : LinkDBase {//CellErrorQ
 
 //    override fun filter(): Int { return typeError }
     override fun orderSql(): String { return " ORDER BY id " }
-    override fun whereSql(): String {
+    override fun whereSql(one: Boolean): String {
         if (typeError <0 ) return ""
         val rez = kotlin.text.StringBuilder("WHERE typeError = $typeError")
         id?.let { if (it > -1) rez.append(" AND id = $id") }

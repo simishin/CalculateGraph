@@ -16,12 +16,12 @@ import ms67i.DAO.ParametrTable
     var order:  Int     //7 принудительная сортировка
  */
 class ResourceDb()  : BaseItem() {
-    var name: String = ""       //7 псевдоним
-    var title: String = ""   //8 описание
-    var type: Int   =0
-    var role:Int = -1
-    var unitMeasure: Int   =0
-    var defaultUnit: Int   =0
+    var name:   String  = ""//7 псевдоним
+    var title:  String  = ""//8 описание
+    var type:   Int     =-1 //тип элемнта из списка fun resourceType(status: String): Int
+    var role:   Int     =-1 //основная роль
+    var unitMeasure: Int=-1 //единица измерения
+    var defaultUnit: Int=-1 //количество элементов по умолчанию
     constructor(idPrj: Int) : this() { this.idPrj=idPrj }
     constructor(idPrj: Int, name: String, title: String="") : this() {
         this.idPrj=idPrj; this.name=name; this.title=title }
@@ -37,8 +37,11 @@ class ResourceDb()  : BaseItem() {
 //        val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
     }
 //    fun lst(): MutableList<LinkDBase> {return lstCalendar}
-    override fun compareBl(obl: LinkDBase): Boolean {
-        return (name.equals((obl as ResourceDb).name, true)) or (title.equals((obl as ResourceDb).title, true)) }
+    override fun isEquivalent(obj: LinkDBase): Boolean {
+        if (obj !is ResourceDb) {return false}
+        return  obj.name==this.name &&  obj.type==this.type && obj.role==this.role
+                 && obj.unitMeasure==this.unitMeasure && obj.defaultUnit==this.defaultUnit
+                &&  obj.title==this.title && obj.idPrj==this.idPrj }
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return ResourceDb() }

@@ -1,12 +1,10 @@
 package ms67i.DAOentity
 
 import ms67i.DAO.ConnectSecDBase
-import ms67i.DAO.lstCalendar
 import ms67i.DAO.lstResource
-import ms67i.DAO.putCalendar
 import ms67i.DAO.putResource
+import ms67i.DAO.reLoadResurce
 import ms67i.DAO.synchronized
-import ms67i.servis.prnCalendarLst
 import ms67i.servis.prnResourceLst
 import ms67i.utilits.nowData
 import ms67i.utilits.nowDataLong
@@ -15,6 +13,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.sql.SQLException
 
 class ResourceDbTest {
     @BeforeEach
@@ -53,25 +52,102 @@ class ResourceDbTest {
 //        for ( x in conn.read(x)) println(x)
 
         println("---")
+        println("add id:${putResource("","",4)} ${lstResource.size}")
         println("add id:${putResource("_abcd_","",4)} ${lstResource.size}")
-        println("add id:${putResource("","_ABCD_",4)} ${lstResource.size}")
-        println("add id:${putResource("_abc_","_ABC_",4)} ${lstResource.size}")
+        println("add id:${putResource("","_cdfg_",4)} ${lstResource.size}")
+        println("add id:${putResource("_efg_","_efgh_",4)} ${lstResource.size}")
+        println("add id:${putResource("_abcd_","_cdfg_",4)} ${lstResource.size}")
         synchronized(lstResource)
         prnResourceLst()
-
-//        val  z =conn.insert(lstResource)
         println(">>> Insert=${conn.insert(lstResource)}")
-//        for ( x in conn.read(x)) println(x)
-//        val  у =conn.modifyStatus(lstResource)
+        println(">>> Insert=${conn.update(lstResource)}")
         println(">>> Modifi=${conn.modifyStatus(lstResource)}")
+
     }
     @Test
     fun TabelAdd() {
         val conn = ConnectSecDBase()
-        for ( x in conn.read(ResourceDb())) println(x)
-        println("Read ${lstResource.size}")
-        println("add id:${putResource("_abcd_","_ABCD_",4)} ${lstResource.size}")
+//        conn.printConecn()
+        println("Clear Table ${conn.clearTable(ResourceDb())}")
+//        conn.printConecn()
+        lstResource.clear()
+        assertEquals(-13,putResource("","",4))
+        assertEquals(0,lstResource.size)
+        ResourceDb.lastIndex=17
+        assertEquals(17,putResource("_abcd_","",4))
+        assertEquals(18,putResource("","_cdfg_",4))
+        assertEquals(19,putResource("_efg_","_efgh_",4))
+        assertEquals(17,putResource("_abcd_","_cdfg_",4))
+        assertEquals(20,putResource("_xdfg_","",0))
+        assertEquals(21,putResource("","_xdfg_",0))
+//        prnResourceLst("-0-")
+        assertEquals(5,lstResource.size)
+        assertTrue {  lstResource[0].isEquivalent(ResourceDb(4,"_abcd_","_cdfg_")) }
+        assertTrue {  lstResource[1].isEquivalent(ResourceDb(4,"","_cdfg_")) }
+        assertTrue {  lstResource[2].isEquivalent(ResourceDb(4,"_efg_","_efgh_")) }
         synchronized(lstResource)
-        prnResourceLst()
+        assertEquals(4,conn.insert(lstResource))
+        assertEquals(0,conn.update(lstResource))
+        assertEquals(0,conn.modifyStatus(lstResource))
+//        prnResourceLst("-1-")
+        val zl= reLoadResurce()
+//        prnResourceLst("-2- (${zl})")
+        assertEquals(4,zl)
+//        println("\nResourceDb.lastIndex ${ResourceDb.lastIndex}")
+        assertEquals(20,putResource("_xdfg_","_xdfg_",0)) //идентификатор проекта не изменился
+        prnResourceLst("-3-")
+        assertEquals(0,conn.insert(lstResource))
+        assertEquals(1,conn.update(lstResource))
+        assertEquals(0,conn.modifyStatus(lstResource))
+    }
+
+    @Test
+    fun TabelTestUpdate() {
+        val conn = ConnectSecDBase()
+        val r = ResourceDb()
+        val lst = conn.read(r)
+        if (lst.isEmpty()) return
+        for ( x in lst) println(x)
+        val i=7
+        r.id= i.toLong()
+        conn.testUpdate(i.toLong())
     }
 }//ResourceDbTest
+
+//-------------------------------------------------------------------------
+fun ConnectSecDBase.testUpdate(i: Long): Int{
+    val sql="UPDATE ResourceDbSim SET " +
+            "status = ?" +
+//            ", modifiData = ?, " +
+//            "author = ?, orderItm = ?, name = ?, title = ?, type = ?" +
+//            ", role = ?, unitMeasure = ?, defaultUnit = ?  " +
+            "  WHERE id = ?; "
+    var rez: Int=0
+    try {
+        connect.setAutoCommit(false) // Отключаем автокоммит
+        connect.prepareStatement(sql).use { stmt ->
+            stmt.setInt(1,5)
+//            stmt.setInt(2,6)
+//            stmt.setInt(3,7)
+//            stmt.setInt(4,5)
+//            stmt.setString(5,"3edfg")
+//            stmt.setString(6,"3edfg")
+//            stmt.setInt(8,5)
+//            stmt.setInt(9,5)
+//            stmt.setInt(10,5)
+//            stmt.setLong(11,i)
+            stmt.setLong(2,i)
+            stmt.addBatch()
+
+            rez = stmt.executeBatch().sum()
+            println("resultat $rez")
+        }
+        connect.commit()
+
+    } catch (e: SQLException) {
+        println(e.message)
+        connect.rollback()  //откат транзакции
+        ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+    } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
+    return rez
+}

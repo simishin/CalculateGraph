@@ -176,6 +176,22 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Int{
     lstCalendar.add(x)
     return rez
 }
+
+fun reLoadResurce(): Int{
+    var idPrj=0
+    if (lstResource.isNotEmpty()){
+        val a = (lstResource.first() as BaseItem).idPrj
+        val b = (lstResource.last() as BaseItem).idPrj
+        idPrj = if (a>b) a else b
+    }
+    val conn = ConnectSecDBase()
+    lstResource.clear()
+    lstResource.addAll(conn.read(ResourceDb(0)))
+    if (idPrj>0) lstResource.addAll(conn.read(ResourceDb(idPrj)))
+    conn.close()
+    ResourceDb.isReadLst=true
+    return lstResource.size
+}
 /**
  * Чтение календаря из базы с сохранением в локальном списке.
  * Вначале читаю глобальный (с идентификатором проекта =0),
@@ -183,7 +199,7 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Int{
  * Использую статический список календарей: lstCalendar
  * Должна вызываться перед конвертацией проекта
  */
-fun readResource(idPrj: Int=0){
+fun readResource(idPrj: Int=0): Int{
     val conn = ConnectSecDBase()
     lstResource.clear()
 //    lstResource.addAll(conn.read(ResourceDb(-1)))//читаю все подряд
@@ -191,6 +207,7 @@ fun readResource(idPrj: Int=0){
     if (idPrj>0) lstResource.addAll(conn.read(ResourceDb(idPrj)))
     conn.close()
     ResourceDb.isReadLst=true
+    return lstResource.size
 }
 
 fun putResourceQ(name: String, title:String = "", idPrjN: Int=0,
@@ -231,21 +248,24 @@ fun putResourceQ(name: String, title:String = "", idPrjN: Int=0,
 /**
  *
  */
+fun putResource(x: ResourceDb): Int{
+    return putResource(x.name,x.title,x.idPrj,x.type,x.role,x.unitMeasure,x.defaultUnit)
+}
 fun putResource(name: String, title:String = "", idPrjN: Int=0,
                 type:Int=-1,role:Int =-1,unitMeasure:Int=-1,defaultUnit:Int=-1): Int {
     if ((name.isEmpty()) && (title.isEmpty())) return ErrorPrnt.NAME_IS_EMPTY.prn()
     if (!ResourceDb.isReadLst) {
         readResource(idPrjN)
-        println(" Read (putResource) ${lstResource.size}")
+        println(" Read Base (putResource) ${lstResource.size}")
     }
     var resName:ResourceDb? = null
     var resTitl:ResourceDb? = null
     for (y in lstResource) {
-        if ((y as ResourceDb).name.equals(name, true)) resName=y
-        if ((y as ResourceDb).title.equals(title, true)) resTitl=y
+        if ((name.isNotEmpty()) && ((y as ResourceDb).name.equals(name, true))) resName=y
+        if ((name.isNotEmpty()) && ((y as ResourceDb).title.equals(title, true))) resTitl=y
         if (resTitl!=null && resName!=null) break
     }//for lstResource
-    print("$name $title  ${resName!=null} ${resTitl!=null} ${resTitl===resName}")
+    print("\n@ `$name` `$title`  ${resName!=null} ${resTitl!=null} ${resTitl===resName}")
     var x: ResourceDb = ResourceDb()
     when {
         (resTitl == null && resName == null) -> {//Не нацйдено. Создаем

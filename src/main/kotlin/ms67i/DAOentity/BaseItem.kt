@@ -74,13 +74,13 @@ abstract class BaseItem: LinkDBase {//baseItem
                 " ($create / $modifi) $author #$orderI )"
     }
     override fun orderSql(): String{return " ORDER BY orderItm, idInPr "}
-    override fun whereSql(): String {
+    override fun whereSql(one: Boolean): String {
         if (id > -1) return kotlin.text.StringBuilder("WHERE id = $id").toString()
         if (idPrj <0 ) return ""
         val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
-        if (idInPr > -1) rez.append(" AND idInPr = $idInPr")
+        if (idInPr > -1 && one) rez.append(" AND idInPr = $idInPr")
 //        if (status > -1) rez.append(" AND status = $status")
-        if (status > -1) rez.append(" AND status BETWEEN ${status and 0b11000} AND ${(status and 0b11000)+7}")
+//        if (status > -1) rez.append(" AND status BETWEEN ${status and 0b11000} AND ${(status and 0b11000)+7}")
 //        if (id > -1) rez.append(" AND id = $id")
         return rez.toString()
     }//sqlSelect

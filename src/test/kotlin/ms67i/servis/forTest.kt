@@ -1,7 +1,9 @@
 package ms67i.servis
 
+import ms67i.DAO.ConnectSecDBase
 import ms67i.DAO.lstCalendar
 import ms67i.DAO.lstResource
+import ms67i.DAOentity.ResourceDb
 import ms67i.Graph.PrimToGraph.convertPrimaveraFormatToGraphD
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.Knot
@@ -230,15 +232,17 @@ fun prnRelationGr(){
             typRelat(q), prdId(q), susId(q)))
     }}
 //------------------------------------------------
-fun prnCalendarLst(s: String=""){
+fun prnCalendarLst(s: String=""): Int{
     println(">>> prnCalendarLst:")
     for ( x in lstCalendar) println(x)
     println("--- lstCalendar.size=${lstCalendar.size} $s")
+    return lstCalendar.size
 }
-fun prnResourceLst(s: String=""){
+fun prnResourceLst(s: String=""): Int{
     println("*** prnResourceLst:")
     for ( x in lstResource) println(x)
     println("--- lstResource.size=${lstResource.size} $s")
+    return lstResource.size
 }
 //-------------------------------------------------------------------------
 fun addTaskPrim(id: Int)
@@ -435,4 +439,9 @@ fun ProdjectR.isEdgeRelation(vararg x: Int): Boolean {
     }
     return rez
 }//isEdgeRelation
+
+fun ConnectSecDBase.printConecn(){
+    if(connect.isClosed) println("connect Closed")
+    else println("connect Normal")
+}
 

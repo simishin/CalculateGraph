@@ -20,7 +20,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.TimeZone
 
 
 class BaseItemTest {
@@ -191,7 +190,7 @@ class BaseItemTest {
         val lst: MutableList<LinkDBase> = conn.read(x).toMutableList()
         val k= lst.first() as AuthorDb
         k.status++
-        conn.update(k)
+        conn.updateAll(k)
         println(">>>>>>>>>>")
         for (e in conn.read(AuthorDb())) println("${e.toString()}  ")
         conn.close()

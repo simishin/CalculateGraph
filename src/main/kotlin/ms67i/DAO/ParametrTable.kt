@@ -101,11 +101,14 @@ class ParametrTable @JvmOverloads constructor(paramTable: String) { //class Anal
         insertSql=rez.toString()
         //update
         var prKey=""
+        for (q in lst) if (q.primaryKey){
+            prKey=q.name
+            break
+        }
         var upstr = kotlin.text.StringBuilder("UPDATE " + tabName + " SET ")
-        for (q in lst) if (!q.identity && !q.primaryKey) {
-            upstr.append(q.name).append(" = ?, ")
+        for (q in paramModifi) upstr.append(q).append(" = ?, ")
+        for (q in BaseItem.beg until lst.size) upstr.append(lst[q].name).append(" = ?, ")
 
-        } else prKey=q.name
         upstr.deleteCharAt(upstr.length - 2)
         upstr.append(" WHERE ${prKey} = ?;")
         updateSql=upstr.toString()

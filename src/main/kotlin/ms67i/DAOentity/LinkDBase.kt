@@ -19,8 +19,8 @@ interface LinkDBase {
     fun set(i: Int, itm: Any)
     fun id(): Long  //используется при UPDATE
     fun orderSql(): String {return "id"}
-    fun whereSql(): String
-    fun compareBl(obl: LinkDBase):Boolean  {return false }
+    fun whereSql(one: Boolean): String
+    fun isEquivalent(obl: LinkDBase):Boolean  {return false }
 //    fun lst(): MutableList<LinkDBase>
     /**
      * Создание нового элемента с нулевым конструктором на базе имеющегося
