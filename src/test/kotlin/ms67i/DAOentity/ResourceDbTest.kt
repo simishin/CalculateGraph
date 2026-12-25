@@ -5,6 +5,7 @@ import ms67i.DAO.lstResource
 import ms67i.DAO.putResource
 import ms67i.DAO.reLoadResurce
 import ms67i.DAO.synchronized
+import ms67i.servis.printConecn
 import ms67i.servis.prnResourceLst
 import ms67i.utilits.nowData
 import ms67i.utilits.nowDataLong
@@ -95,10 +96,14 @@ class ResourceDbTest {
         assertEquals(4,zl)
 //        println("\nResourceDb.lastIndex ${ResourceDb.lastIndex}")
         assertEquals(20,putResource("_xdfg_","_xdfg_",0)) //идентификатор проекта не изменился
-        prnResourceLst("-3-")
+
         assertEquals(0,conn.insert(lstResource))
         assertEquals(1,conn.update(lstResource))
         assertEquals(0,conn.modifyStatus(lstResource))
+        assertEquals(1,conn.deleteRecord(lstResource))
+        prnResourceLst("-3-")
+//        println(">>>delete=${conn.deleteRecord(lstResource)}")
+        conn.printConecn()
     }
 
     @Test

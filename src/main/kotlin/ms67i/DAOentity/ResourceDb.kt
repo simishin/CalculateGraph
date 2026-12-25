@@ -71,7 +71,7 @@ class ResourceDb()  : BaseItem() {
     }
 
     override fun toString(): String {
-        return super.toString()+ "\n${this::class.simpleName} ResourceDb(n'$name', t$type',r$role'," +
+        return super.toString()+ "\n\t${this::class.simpleName}(n'$name', t$type',r$role'," +
                 "u'$unitMeasure',d$defaultUnit', t'$title')"
     }
 }//ResourseDb

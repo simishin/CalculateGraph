@@ -137,24 +137,6 @@ class ConnectSecDBase {//ConnectSecDBase
         return rez
     }//clearTable
 
-    /**
-     * Удаление записей
-     */
-    fun deleteRecord(itm: LinkDBase, nameWh: String="", idWh: Int=-1): Int{
-        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.prn()
-        var rez=0
-        val sql = if (nameWh.isEmpty()) {
-            if (itm.whereSql(true).isEmpty()) return ErrorPrnt.SQL_WHEN_ISNOT.prn()
-            "DELETE FROM ${itm.paramDAO().tabName} ${itm.whereSql(true)}"
-            } else
-            "DELETE FROM ${itm.paramDAO().tabName} WHERE ${nameWh} = ${idWh}"
-        try {
-            connect.use { connection -> rez=connection.createStatement().executeUpdate(sql) }
-        } catch (e: SQLException) { return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
-        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
-        return rez
-    }//deleteRecord
-
     private fun executeModifi(sql: String): Int{
         var rez=0
         return try {
@@ -288,7 +270,7 @@ class ConnectSecDBase {//ConnectSecDBase
                     itm.status-=BaseItem.MODIFIED
         } catch (e: SQLException) {
             connect.rollback()  //откат транзакции
-            return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }
@@ -308,7 +290,7 @@ class ConnectSecDBase {//ConnectSecDBase
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
                 for (itm in itms){
-                    getObjModifi(itm,stmt)
+                    getObjUpdate(itm,stmt)
                     stmt.addBatch()
                 }
                 rez = stmt.executeBatch().sum()
@@ -316,7 +298,7 @@ class ConnectSecDBase {//ConnectSecDBase
             connect.commit()
         } catch (e: SQLException) {
             connect.rollback()  //откат транзакции
-            return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }//update
@@ -335,7 +317,7 @@ class ConnectSecDBase {//ConnectSecDBase
                     if (itme::class != itm::class) continue //обход по несовпадению типов
                     if (itm.status.and(BaseItem.UPDATE) == 0) continue //обход если не установлен флаг
                     println("Update: ${itm.id} \t${itm.idInPr} ")
-                    getObjModifi(itm,stmt)
+                    getObjUpdate(itm,stmt)
                     stmt.addBatch()
                 }
                 rez = stmt.executeBatch().sum()
@@ -345,9 +327,8 @@ class ConnectSecDBase {//ConnectSecDBase
                 if ((itm as BaseItem).status>=BaseItem.UPDATE)
                     itm.status=itm.status.and((BaseItem.UPDATE+BaseItem.MODIFIED).inv())
         } catch (e: SQLException) {
-            println(e.message)
             connect.rollback()  //откат транзакции
-            return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }//update
@@ -363,13 +344,13 @@ class ConnectSecDBase {//ConnectSecDBase
         try {
             connect.setAutoCommit(false) // Отключаем автокоммит
             connect.prepareStatement(sql).use { stmt ->
-                getObjModifi(itm,stmt)
+                getObjUpdate(itm,stmt)
                 rez=stmt.executeUpdate()
             }
             connect.commit()
         } catch (e: SQLException) {
             connect.rollback()  //откат транзакции
-            return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rez
     }//update
@@ -390,7 +371,7 @@ class ConnectSecDBase {//ConnectSecDBase
             connect.commit()
         } catch (e: SQLException) {
             connect.rollback()  //откат транзакции
-            return ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rowsCount
     }
@@ -419,10 +400,54 @@ class ConnectSecDBase {//ConnectSecDBase
             connect.commit()
         } catch (e: SQLException) {
             connect.rollback()  //откат транзакции
-            ErrorPrnt.SQL_EXSEPTION.prn(e,sql)
+            ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
         } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex) }
         return rowsCount
     }//insert
+    /**
+     * Удаление записей
+     */
+    fun deleteRecord(itms: MutableList<LinkDBase>): Int{
+        if (itms.isEmpty()) return ErrorPrnt.LIST_IS_EMPTY.prn()
+        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.prn()
+        val itmf=itms.first()
+        if (itmf.whereSql(true).isEmpty()) return ErrorPrnt.SQL_WHEN_ISNOT.prn()
+        var rez=0
+        try {
+            connect.setAutoCommit(false) // Отключаем автокоммит
+            connect.createStatement().use { q ->
+                for (itm in itms) {
+                    if ((itm as BaseItem).id < 0) continue //обход для существующих
+                    if (itmf::class != itm::class) continue //обход по несовпадению типов
+                    if (itm.status < BaseItem.DELETE) continue //обход если установлен флаг
+                    val sql = "DELETE FROM ${itm.paramDAO().tabName} ${itm.whereSql(true)}"
+                    println("\nDELETE: $sql")
+                    q.addBatch(sql)
+                }
+                rez = q.executeBatch().sum()
+            }
+            connect.commit()
+        } catch (e: SQLException) { return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString())
+        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex.message.toString()) }
+        return rez
+    }//deleteRecord
+    /**
+     * Удаление записей
+     */
+    fun deleteRecord(itm: LinkDBase, nameWh: String="", idWh: Int=-1): Int{
+        if (connect.isClosed) return ErrorPrnt.CONNECT_CLOSE.prn()
+        var rez=0
+        val sql = if (nameWh.isEmpty()) {
+            if (itm.whereSql(true).isEmpty()) return ErrorPrnt.SQL_WHEN_ISNOT.prn()
+            "DELETE FROM ${itm.paramDAO().tabName} ${itm.whereSql(true)}"
+        } else
+            "DELETE FROM ${itm.paramDAO().tabName} WHERE ${nameWh} = ${idWh}"
+        try {
+            connect.use { connection -> rez=connection.createStatement().executeUpdate(sql) }
+        } catch (e: SQLException) { return ErrorPrnt.SQL_EXSEPTION.prn(e.message.toString(),sql)
+        } catch (ex: Exception) { return ErrorPrnt.EXCEPTOIN.prn(ex.message.toString()) }
+        return rez
+    }//deleteRecord
     /**
      * Чтение содержимого таблицы данных.
      * Исходные данные: массив элементов содержащий один элемент по которому определяется класс
@@ -536,8 +561,7 @@ private fun getObjCreat(itm: LinkDBase, stmt: PreparedStatement):PreparedStateme
     return stmt
 }//getObjCreat
 
-private fun getObjModifi(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement{
-//    val data =secondsNowInt()
+private fun getObjUpdate(itm: LinkDBase, stmt: PreparedStatement):PreparedStatement{
     val obj = itm as BaseItem
     stmt.setInt(1,(obj.status) and( BaseItem.MODIFIED-1))
     stmt.setInt(2,secondsNowInt())
@@ -548,32 +572,18 @@ private fun getObjModifi(itm: LinkDBase, stmt: PreparedStatement):PreparedStatem
     for (j in BaseItem.beg until prm.lst.size){
         val x = itm.get(j)
         when(x){
-            is String -> {
-                stmt.setString(i, x)
-                print("S$i ")
-            }
-            is Int -> {
-                stmt.setInt(i, x)
-                print("I$i ")
-            }
+            is String -> { stmt.setString(i, x) }
+            is Int -> { stmt.setInt(i, x) }
 //            is Byte -> stmt.setByte(i,x)
-            is Long -> {
-                stmt.setLong(i, x)
-                print("L$i ")
-            }
+            is Long -> { stmt.setLong(i, x) }
 //            is Short -> stmt.setShort(i,x)
-            is Double -> {
-                stmt.setDouble(i, x)
-                print("D$i ")
-            }
+            is Double -> { stmt.setDouble(i, x) }
 //            is Float -> stmt.setFloat(i,x)
 //            is Boolean -> stmt.setBoolean(i,x)
         }//when
-
         i++
     }//for
     stmt.setLong(i,obj.get(0) as Long)
-    println("@$i")
     return stmt
 }//getObjCreat
 /**
