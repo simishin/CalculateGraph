@@ -1,6 +1,6 @@
 package ms67i.entity.primavera
 
-import ms67i.Primavera.entityStr.PrimUser
+import ms67i.primavera.entityStr.PrimUser
 import org.junit.jupiter.api.Test
 
 class PrimUserTest {

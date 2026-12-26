@@ -1,13 +1,13 @@
 package ms67i.Graph.entityGr
 
 
-import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.PrimConvert.initListRelationGrN
-import ms67i.Primavera.PrimConvert.initListTaskGr
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PrimConvert.initListRelationGrN
+import ms67i.primavera.PrimConvert.initListTaskGr
 import ms67i.utilits.RootData
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.TskTypEnm
-import ms67i.Primavera.entityStr.PrimUser
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.TskTypEnm
+import ms67i.primavera.entityStr.PrimUser
 import ms67i.utilits.absolutData
 import ms67i.servis.addRelationPrim
 import ms67i.servis.addTaskPrim

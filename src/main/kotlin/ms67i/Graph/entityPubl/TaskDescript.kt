@@ -1,8 +1,8 @@
 package ms67i.Graph.entityPubl
 
-import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.TskTypEnm
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.TskTypEnm
 
 /**
  * Класс является базовым в описании сущностей.

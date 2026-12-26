@@ -1,13 +1,13 @@
 package ms67i.model
 
-import ms67i.DAO.lstCalendar
-import ms67i.DAO.putCalendar
+import ms67i.dao.lstCalendar
+import ms67i.dao.putCalendar
 //import ms67i.Primavera.PrimStringToInt.lstCalendar
-import ms67i.Primavera.PrimStringToInt.lstWbs
-import ms67i.Primavera.PrimStringToInt.lstWbsCategory
+import ms67i.primavera.PrimStringToInt.lstWbs
+import ms67i.primavera.PrimStringToInt.lstWbsCategory
 //import ms67i.Primavera.PrimStringToInt.putCalendar
-import ms67i.Primavera.PrimStringToInt.putWBSCategory
-import ms67i.Primavera.PrimStringToInt.putWBSn
+import ms67i.primavera.PrimStringToInt.putWBSCategory
+import ms67i.primavera.PrimStringToInt.putWBSn
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 

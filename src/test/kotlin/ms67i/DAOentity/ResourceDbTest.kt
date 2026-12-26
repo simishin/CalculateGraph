@@ -1,10 +1,12 @@
 package ms67i.DAOentity
 
-import ms67i.DAO.ConnectSecDBase
-import ms67i.DAO.lstResource
-import ms67i.DAO.putResource
-import ms67i.DAO.reLoadResurce
-import ms67i.DAO.synchronized
+import ms67i.dao.ConnectSecDBase
+import ms67i.dao.lstResource
+import ms67i.dao.putResource
+import ms67i.dao.reLoadResurce
+import ms67i.dao.synchronized
+import ms67i.dao_entity.ErrorPrnt
+import ms67i.dao_entity.ResourceDb
 import ms67i.servis.printConecn
 import ms67i.servis.prnResourceLst
 import ms67i.utilits.nowData
@@ -45,7 +47,7 @@ class ResourceDbTest {
     @Test
     fun getType() {
         val conn = ConnectSecDBase()
-        val x=ResourceDb()
+        val x= ResourceDb()
         val a= conn.testTableAndCreateRead(mutableListOf(x),true)
         println("Test Table ($a) ${lstResource.size}")
         if (a != ErrorPrnt.NORMAL.cod()) return
@@ -83,9 +85,9 @@ class ResourceDbTest {
         assertEquals(21,putResource("","_xdfg_",0))
 //        prnResourceLst("-0-")
         assertEquals(5,lstResource.size)
-        assertTrue {  lstResource[0].isEquivalent(ResourceDb(4,"_abcd_","_cdfg_")) }
-        assertTrue {  lstResource[1].isEquivalent(ResourceDb(4,"","_cdfg_")) }
-        assertTrue {  lstResource[2].isEquivalent(ResourceDb(4,"_efg_","_efgh_")) }
+        assertTrue {  lstResource[0].isEquivalent(ResourceDb(4, "_abcd_", "_cdfg_")) }
+        assertTrue {  lstResource[1].isEquivalent(ResourceDb(4, "", "_cdfg_")) }
+        assertTrue {  lstResource[2].isEquivalent(ResourceDb(4, "_efg_", "_efgh_")) }
         synchronized(lstResource)
         assertEquals(4,conn.insert(lstResource))
         assertEquals(0,conn.update(lstResource))
@@ -127,7 +129,7 @@ fun ConnectSecDBase.testUpdate(i: Long): Int{
 //            "author = ?, orderItm = ?, name = ?, title = ?, type = ?" +
 //            ", role = ?, unitMeasure = ?, defaultUnit = ?  " +
             "  WHERE id = ?; "
-    var rez: Int=0
+    var rez =0
     try {
         connect.setAutoCommit(false) // Отключаем автокоммит
         connect.prepareStatement(sql).use { stmt ->

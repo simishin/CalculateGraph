@@ -1,8 +1,8 @@
 package ms67i.Graph.entityGr
 
 import ms67i.Graph.entityPubl.IdTree
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.TskTypEnm
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.TskTypEnm
 import ms67i.utilits.IdFieldObj
 
 /**

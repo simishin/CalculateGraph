@@ -1,33 +1,31 @@
 package ms67i.servis
 
-import ms67i.DAO.ConnectSecDBase
-import ms67i.DAO.lstCalendar
-import ms67i.DAO.lstResource
-import ms67i.DAOentity.ResourceDb
+import ms67i.dao.ConnectSecDBase
+import ms67i.dao.lstCalendar
+import ms67i.dao.lstResource
 import ms67i.Graph.PrimToGraph.convertPrimaveraFormatToGraphD
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.Knot
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
-import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.PimaveraIsXlsx
-import ms67i.Primavera.PimaveraIsXlsx.lstRelation
-import ms67i.Primavera.PimaveraIsXlsx.lstTask
-import ms67i.Primavera.PrimConvert.longRlGr
-import ms67i.Primavera.PrimConvert.lstReltGr
-import ms67i.Primavera.PrimConvert.lstTaskGr
-import ms67i.Primavera.PrimConvert.prdId
-import ms67i.Primavera.PrimConvert.susId
-import ms67i.Primavera.PrimConvert.typRelat
-import ms67i.Primavera.PrimStringToInt.lstTaskDscr
-import ms67i.Primavera.RelTypEnm
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PimaveraIsXlsx.lstRelation
+import ms67i.primavera.PimaveraIsXlsx.lstTask
+import ms67i.primavera.PrimConvert.longRlGr
+import ms67i.primavera.PrimConvert.lstReltGr
+import ms67i.primavera.PrimConvert.lstTaskGr
+import ms67i.primavera.PrimConvert.prdId
+import ms67i.primavera.PrimConvert.susId
+import ms67i.primavera.PrimConvert.typRelat
+import ms67i.primavera.PrimStringToInt.lstTaskDscr
+import ms67i.primavera.RelTypEnm
 import ms67i.utilits.RootData
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.StatusKnot
-import ms67i.Primavera.TskTypEnm
-import ms67i.Primavera.entityStr.PrimRelation
-import ms67i.Primavera.entityStr.PrimTask
-import ms67i.Primavera.whatID
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.StatusKnot
+import ms67i.primavera.TskTypEnm
+import ms67i.primavera.entityStr.PrimRelation
+import ms67i.primavera.entityStr.PrimTask
+import ms67i.primavera.whatID
 import ms67i.utilits.nowData
 import ms67i.utilits.translData
 
@@ -293,7 +291,7 @@ fun addTaskPrim(id: Int,
         dataActStr:     Int=RootData,     //13 Actual Start
         dataActFin:     Int=RootData      //14 Actual Finish
         ){//23 (*)Successor Details
-    val i = PimaveraIsXlsx.lstTask.size
+    val i = lstTask.size
     val idx = if (id<0) i else id
     val x = PrimTask(i)
     x.actId= "A${(1000+idx*10)}"
@@ -310,14 +308,14 @@ fun addTaskPrim(id: Int,
     x.durationRem=durationRem
     x.dataActStr= translData(dataActStr)
     x.dataActFin= translData(dataActFin)
-    PimaveraIsXlsx.lstTask.add(x)
+    lstTask.add(x)
 }//addTaskPrim
 
 
 fun addRelationPrim(pr: Int, su: Int,  lag: Int=0){
     addRelationPrim(pr, su,RelTypEnm.FS, lag) }
 fun addRelationPrim(pr: Int, su: Int, typ:RelTypEnm= RelTypEnm.FS, lag: Int=0){
-    PimaveraIsXlsx.lstRelation.add(PrimRelation(
+    lstRelation.add(PrimRelation(
         "A${(1000+pr*10)}",
         "A${(1000+su*10)}",
         typ.ordinal,

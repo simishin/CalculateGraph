@@ -1,8 +1,6 @@
 package ms67i.Graph.entityGr
 
-import ms67i.Graph.entityPubl.IdTree
-import ms67i.Primavera.StatusKnot
-import ms67i.utilits.IdFieldObj
+import ms67i.primavera.StatusKnot
 
 /**
  * Описание узла

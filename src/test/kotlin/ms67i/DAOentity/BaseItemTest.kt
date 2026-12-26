@@ -1,8 +1,11 @@
 package ms67i.DAOentity
 
-import ms67i.DAO.ConnectSecDBase
-import ms67i.DAO.ParametrTable
-import ms67i.DAO.inizializSesion
+import ms67i.dao.ConnectSecDBase
+import ms67i.dao.ParametrTable
+import ms67i.dao.inizializSesion
+import ms67i.dao_entity.AuthorDb
+import ms67i.dao_entity.LinkDBase
+import ms67i.dao_entity.ProjectDb
 import ms67i.utilits.RootData
 import ms67i.utilits.nowData
 import ms67i.utilits.nowDataLong

@@ -4,17 +4,17 @@ import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.Knot
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
-import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.PrimConvert.lstReltGr
-import ms67i.Primavera.PrimConvert.lstTaskGr
-import ms67i.Primavera.PrimConvert.prdId
-import ms67i.Primavera.PrimConvert.susId
-import ms67i.Primavera.PrimStringToInt.lstTaskDscr
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PrimConvert.lstReltGr
+import ms67i.primavera.PrimConvert.lstTaskGr
+import ms67i.primavera.PrimConvert.prdId
+import ms67i.primavera.PrimConvert.susId
+import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.utilits.RootData
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.StatusKnot
-import ms67i.Primavera.TskTypEnm
-import ms67i.Primavera.whatID
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.StatusKnot
+import ms67i.primavera.TskTypEnm
+import ms67i.primavera.whatID
 import ms67i.utilits.LoggerMs67i.logAlw
 import ms67i.utilits.prnLog
 

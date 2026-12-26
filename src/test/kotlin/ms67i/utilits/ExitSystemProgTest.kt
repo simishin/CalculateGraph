@@ -1,18 +1,18 @@
 package ms67i.utilits
 
-import ms67i.DAO.lstCalendar
+import ms67i.dao.lstCalendar
 import ms67i.JsonXlsx.OperationJSON
 import ms67i.JsonXlsx.entityJSON.SerializMs67i
 import ms67i.JsonXlsx.entityJSON.SheetXlsxJson
-import ms67i.Primavera.PimaveraIsXlsx
-import ms67i.Primavera.PimaveraIsXlsx.lstRelation
-import ms67i.Primavera.PimaveraIsXlsx.lstTask
-import ms67i.Primavera.PimaveraIsXlsx.setingsIdTask
+import ms67i.primavera.PimaveraIsXlsx
+import ms67i.primavera.PimaveraIsXlsx.lstRelation
+import ms67i.primavera.PimaveraIsXlsx.lstTask
+import ms67i.primavera.PimaveraIsXlsx.setingsIdTask
 //import ms67i.Primavera.PrimStringToInt.lstCalendar
-import ms67i.Primavera.PrimStringToInt.lstResurs
-import ms67i.Primavera.PrimStringToInt.lstTaskDscr
-import ms67i.Primavera.PrimStringToInt.lstWbs
-import ms67i.Primavera.PrimStringToInt.lstWbsCategory
+import ms67i.primavera.PrimStringToInt.lstResurs
+import ms67i.primavera.PrimStringToInt.lstTaskDscr
+import ms67i.primavera.PrimStringToInt.lstWbs
+import ms67i.primavera.PrimStringToInt.lstWbsCategory
 //import ms67i.Primavera.PublicList.lstWbsT
 
 import ms67i.utils.ExitSystemProg

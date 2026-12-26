@@ -2,10 +2,10 @@ package ms67i.Graph
 
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
-import ms67i.Primavera.ConstraintTypEnm
-import ms67i.Primavera.PrimStringToInt.lstTaskDscr
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.TskTypEnm
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PrimStringToInt.lstTaskDscr
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.TskTypEnm
 import ms67i.servis.addEdge
 import ms67i.servis.addKnot
 import ms67i.servis.isEdgeRelation

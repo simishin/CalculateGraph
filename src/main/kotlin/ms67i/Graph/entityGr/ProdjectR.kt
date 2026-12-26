@@ -3,9 +3,9 @@ package ms67i.Graph.entityGr
 import ms67i.Graph.PrimToGraph.convertConstraintTypeToKnot
 import ms67i.Graph.entityPubl.TaskDescript
 import ms67i.utilits.RootData
-import ms67i.Primavera.StatusEnm
-import ms67i.Primavera.StatusKnot
-import ms67i.Primavera.TskTypEnm
+import ms67i.primavera.StatusEnm
+import ms67i.primavera.StatusKnot
+import ms67i.primavera.TskTypEnm
 import ms67i.utilits.absolutData
 
 /**

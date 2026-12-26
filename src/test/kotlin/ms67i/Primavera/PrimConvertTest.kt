@@ -1,8 +1,11 @@
 package ms67i.Primavera
 
-import ms67i.Primavera.PrimConvert.initListRelationGrN
-import ms67i.Primavera.PrimConvert.initListTaskGr
-import ms67i.Primavera.entityStr.PrimUser
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PrimConvert.initListRelationGrN
+import ms67i.primavera.PrimConvert.initListTaskGr
+import ms67i.primavera.RelTypEnm
+import ms67i.primavera.TskTypEnm
+import ms67i.primavera.entityStr.PrimUser
 import ms67i.servis.addRelationPrim
 import ms67i.servis.addTaskPrim
 import ms67i.servis.clear
@@ -38,8 +41,8 @@ class PrimConvertTest {
     @Test
     fun PrimConvertTest_H() {// Relation SS
 
-        addTaskPrim(0,0,TskTypEnm.Str)
-        addTaskPrim(1,0,TskTypEnm.Str)
+        addTaskPrim(0,0, TskTypEnm.Str)
+        addTaskPrim(1,0, TskTypEnm.Str)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)
@@ -62,8 +65,8 @@ class PrimConvertTest {
     @Test
     fun PrimConvertTest_G() {// Relation FF
 
-        addTaskPrim(0,0,TskTypEnm.Fin)
-        addTaskPrim(1,0,TskTypEnm.Fin)
+        addTaskPrim(0,0, TskTypEnm.Fin)
+        addTaskPrim(1,0, TskTypEnm.Fin)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)
@@ -147,8 +150,8 @@ class PrimConvertTest {
     @Test
     fun PrimConvertTest_D(){
 
-        addTaskPrim(1,17,ConstraintTypEnm.SBEF)
-        addTaskPrim(2,18,ConstraintTypEnm.FBEF)
+        addTaskPrim(1,17, ConstraintTypEnm.SBEF)
+        addTaskPrim(2,18, ConstraintTypEnm.FBEF)
         addTaskPrim(3,33)
         addRelationPrim(1,2)
         addRelationPrim(2,3)
@@ -172,7 +175,7 @@ class PrimConvertTest {
 
         addTaskPrim(1)
         addTaskPrim(2)
-        addTaskPrim(3,99,TskTypEnm.HUM)
+        addTaskPrim(3,99, TskTypEnm.HUM)
         addTaskPrim(4)
         addRelationPrim(1,2)
         addRelationPrim(1,3, RelTypEnm.SS)
@@ -188,10 +191,10 @@ class PrimConvertTest {
     @Test
     fun PrimConvertTest_B(){// ERROR (SS)
 
-        addTaskPrim(1,TskTypEnm.Str,ConstraintTypEnm.SBEF)
-        addTaskPrim(4,0,TskTypEnm.Fin)
+        addTaskPrim(1, TskTypEnm.Str, ConstraintTypEnm.SBEF)
+        addTaskPrim(4,0, TskTypEnm.Fin)
         addTaskPrim(5)
-        addTaskPrim(3,ConstraintTypEnm.FBEF)
+        addTaskPrim(3, ConstraintTypEnm.FBEF)
         addRelationPrim(1,5, RelTypEnm.SS,7)
         addRelationPrim(3,4, RelTypEnm.SS)
         addRelationPrim(5,4, RelTypEnm.FF)
@@ -216,7 +219,7 @@ class PrimConvertTest {
     fun PrimConvertTest_A() { //от 170926
 
         addTaskPrim(100,15)
-        addTaskPrim(101,12,ConstraintTypEnm.SBEF)
+        addTaskPrim(101,12, ConstraintTypEnm.SBEF)
         addTaskPrim(102,14)
         addRelationPrim(100,101,5)
         addRelationPrim(101,102, RelTypEnm.SS)

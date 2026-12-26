@@ -1,9 +1,12 @@
 package ms67i.Primavera
 
 
-import ms67i.Primavera.PrimConvert.initListRelationGrN
-import ms67i.Primavera.PrimConvert.initListTaskGr
-import ms67i.Primavera.entityStr.PrimUser
+import ms67i.primavera.ConstraintTypEnm
+import ms67i.primavera.PrimConvert.initListRelationGrN
+import ms67i.primavera.PrimConvert.initListTaskGr
+import ms67i.primavera.RelTypEnm
+import ms67i.primavera.TskTypEnm
+import ms67i.primavera.entityStr.PrimUser
 import ms67i.servis.addRelationPrim
 import ms67i.servis.addTaskPrim
 import ms67i.servis.clear
@@ -34,19 +37,19 @@ class PrimConvertToFSTest {
     @Test
     fun PrimConvertTest_A(){
     //только создание работ без зависимостей
-        addTaskPrim(0,0,TskTypEnm.Str)
-        addTaskPrim(1,0,TskTypEnm.Fin)
+        addTaskPrim(0,0, TskTypEnm.Str)
+        addTaskPrim(1,0, TskTypEnm.Fin)
         addTaskPrim(2)
-        addTaskPrim(3,8,TskTypEnm.TskR)
-        addTaskPrim(4,99,TskTypEnm.HUM)
-        addTaskPrim(5,99,TskTypEnm.WB)
-        addTaskPrim(6,TskTypEnm.Str,ConstraintTypEnm.SBEF)
-        addTaskPrim(7,TskTypEnm.Fin,ConstraintTypEnm.FBEF)
-        addTaskPrim(8,ConstraintTypEnm.SBEF)
-        addTaskPrim(9,ConstraintTypEnm.FBEF)
-        addTaskPrim(10,ConstraintTypEnm.SBEF)
-        addTaskPrim(11,ConstraintTypEnm.SBFA)
-        addTaskPrim(12,ConstraintTypEnm.SBFA)
+        addTaskPrim(3,8, TskTypEnm.TskR)
+        addTaskPrim(4,99, TskTypEnm.HUM)
+        addTaskPrim(5,99, TskTypEnm.WB)
+        addTaskPrim(6, TskTypEnm.Str, ConstraintTypEnm.SBEF)
+        addTaskPrim(7, TskTypEnm.Fin, ConstraintTypEnm.FBEF)
+        addTaskPrim(8, ConstraintTypEnm.SBEF)
+        addTaskPrim(9, ConstraintTypEnm.FBEF)
+        addTaskPrim(10, ConstraintTypEnm.SBEF)
+        addTaskPrim(11, ConstraintTypEnm.SBFA)
+        addTaskPrim(12, ConstraintTypEnm.SBFA)
         initPrim()
         prnRelationGr()
         assertTrue(isRelationGrId(9,8,
@@ -55,8 +58,8 @@ class PrimConvertToFSTest {
     }
     @Test
     fun PrimConvertTest_D(){
-        addTaskPrim(0,ConstraintTypEnm.SBEF)
-        addTaskPrim(1,ConstraintTypEnm.FBEF)
+        addTaskPrim(0, ConstraintTypEnm.SBEF)
+        addTaskPrim(1, ConstraintTypEnm.FBEF)
         addTaskPrim(2)
         addRelationPrim(0,1)
         addRelationPrim(1,2)
@@ -108,8 +111,8 @@ class PrimConvertToFSTest {
     }
     @Test
     fun PrimConvertTest_H() {// Relation SS
-        addTaskPrim(0,0,TskTypEnm.Str)
-        addTaskPrim(1,0,TskTypEnm.Str)
+        addTaskPrim(0,0, TskTypEnm.Str)
+        addTaskPrim(1,0, TskTypEnm.Str)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)
@@ -131,8 +134,8 @@ class PrimConvertToFSTest {
     }
     @Test
     fun PrimConvertTest_HR() {// Relation SS
-        addTaskPrim(0,0,TskTypEnm.Str)
-        addTaskPrim(1,0,TskTypEnm.Str)
+        addTaskPrim(0,0, TskTypEnm.Str)
+        addTaskPrim(1,0, TskTypEnm.Str)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)
@@ -158,8 +161,8 @@ class PrimConvertToFSTest {
     }
     @Test
     fun PrimConvertTest_JR() {// Relation FF
-        addTaskPrim(0,0,TskTypEnm.Fin)
-        addTaskPrim(1,0,TskTypEnm.Fin)
+        addTaskPrim(0,0, TskTypEnm.Fin)
+        addTaskPrim(1,0, TskTypEnm.Fin)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)
@@ -184,8 +187,8 @@ class PrimConvertToFSTest {
     }
     @Test
     fun PrimConvertTest_K() {// Relation SF
-        addTaskPrim(0,0,TskTypEnm.Str)
-        addTaskPrim(1,0,TskTypEnm.Fin)
+        addTaskPrim(0,0, TskTypEnm.Str)
+        addTaskPrim(1,0, TskTypEnm.Fin)
         addTaskPrim(2)
         addTaskPrim(3)
         addTaskPrim(4)

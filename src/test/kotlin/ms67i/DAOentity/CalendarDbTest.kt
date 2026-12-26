@@ -1,9 +1,11 @@
 package ms67i.DAOentity
 
-import ms67i.DAO.ConnectSecDBase
-import ms67i.DAO.lstCalendar
-import ms67i.DAO.putCalendar
-import ms67i.DAO.synchronized
+import ms67i.dao.ConnectSecDBase
+import ms67i.dao.lstCalendar
+import ms67i.dao.putCalendar
+import ms67i.dao.synchronized
+import ms67i.dao_entity.CalendarDb
+import ms67i.dao_entity.ErrorPrnt
 import ms67i.servis.prnCalendarLst
 import ms67i.utilits.nowData
 import ms67i.utilits.nowDataLong
@@ -29,7 +31,7 @@ class CalendarDbTest {
     @Test
     fun getTabel() {
         val conn = ConnectSecDBase()
-        val x=CalendarDb()
+        val x= CalendarDb()
         val a= conn.testTableAndCreateRead(mutableListOf(x),false)
         println("--- ($a)")
         if (a != ErrorPrnt.NORMAL.cod()) return

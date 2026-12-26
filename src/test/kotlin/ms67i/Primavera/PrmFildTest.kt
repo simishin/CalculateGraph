@@ -1,7 +1,9 @@
 package ms67i.Primavera
 
-import ms67i.Primavera.PrimStringToInt.addListRelation
-import ms67i.Primavera.entityStr.PrimRelation
+import ms67i.primavera.PimaveraIsXlsx
+import ms67i.primavera.PrimStringToInt.addListRelation
+import ms67i.primavera.PrmFildEnum
+import ms67i.primavera.entityStr.PrimRelation
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
