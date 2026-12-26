@@ -1,0 +1,35 @@
+package ms67i.dao_entity
+
+import ms67i.dao.MAXidLength
+import ms67i.dao.ParametrTable
+
+class CategoryDb: BaseItem()  {
+    var type: Int = -1       //7 псевдоним
+    var title: String = ""   //8 описание
+    companion object {
+        val parametrDAO =
+        ParametrTable("BaseItemSim${PARAM_BASE}type:int*n${MAXidLength}*n,title:varchar063*n")
+        //флаг почтения, обновления списка в памяти данными из базы
+        var isReadLst: Boolean = false
+        //Последний использованный локальный идентификатор при добавлении в список lstResource
+        var lastIndex: Int = 0
+    }
+    override fun newItm(): LinkDBase { return CategoryDb() }
+    override fun paramDAO(): ParametrTable { return parametrDAO }
+    override fun get(i: Int): Any {
+        return if (i<BEG) super.get(i) else when (i) {
+            BEG   -> type
+            BEG+1 -> title
+            else  -> -3
+        }
+    }
+    override fun set(i: Int, itm: Any) {
+        if (i<BEG) super.set(i, itm) else when (i) {
+            BEG   -> type = itm as Int
+            BEG+1 -> title = itm as String
+            else  -> return
+        }
+    }
+    override fun toString(): String {
+        return super.toString()+ "\n\t${this::class.simpleName}(y$type', '$title')" }
+}//Category

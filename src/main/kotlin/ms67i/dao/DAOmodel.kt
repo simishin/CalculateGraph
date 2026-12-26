@@ -25,6 +25,7 @@ import ms67i.dao_entity.ResourceDb
 import ms67i.Graph.entityGr.EdgeTask
 import ms67i.Graph.entityGr.ProdjectR
 import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.dao_entity.CategoryDb
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.primavera.StatusEnm
@@ -54,6 +55,7 @@ var idNewProdject = 0
  */
 val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
 val lstResource: MutableList<LinkDBase> = mutableListOf(ResourceDb())
+val lstCategory: MutableList<LinkDBase> = mutableListOf(CategoryDb())
 /**
  * Инициализация приложения:
  * 1) Проверка наличия таблиц Пользователей (AuthorDbSim) в базе данных,
@@ -129,6 +131,8 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
 //    val lstCalnd: MutableList<LinkDBase> = mutableListOf(CalendarDb())
     val countTitl = conn.testTableAndCreateRead(lstCalendar,false)
     ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
+    val countCat = conn.testTableAndCreateRead(lstCategory,false)
+    ErrorPrnt.NORMAL.prn("countCategory = $countTitl")
     return ErrorPrnt.NORMAL
 }//inizializSesion
 //----------------Calendar---------------------------
@@ -209,7 +213,16 @@ fun readResource(idPrj: Int=0): Int{
     ResourceDb.isReadLst=true
     return lstResource.size
 }
+fun putCategory(x: CategoryDb): Int{
+    return putCategory(x.type,x.title,x.idPrj)}
+    fun putCategory(type:Int=-1,title:String = "", idPrjN: Int=0): Int{
+        if (title.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
+//        if (! CategoryDb.isReadLst) readCategoryDb(idPrjN)
 
+
+        return 0
+//        return x.idInPr
+    }
 /**
  *
  */
