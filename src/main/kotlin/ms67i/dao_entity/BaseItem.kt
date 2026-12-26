@@ -12,26 +12,26 @@ package ms67i.dao_entity
  */
 import ms67i.dao.ParametrTable
 
-abstract class BaseItem: LinkDBase {//baseItem
-    var id:     Long    //0 уникальный идентификатор
-    var idPrj:  Int     //1 идентификатор проекта
-    var idInPr: Int     //2 идентификатор внутри проекта, основной для сортировки
-    var status: Int     //3 статус
-    var create: Int     //4 дату создания
-    var modifi: Int     //5 дату ключевых изменений (включая статус)
-    var author: Int     //6 крайнего автора
-    var orderI: Int     //7 принудительная сортировка
+abstract class  BaseItem: LinkDBase {//baseItem
+    override var id:    Long= -1L//0 уникальный идентификатор
+    override var idPrj: Int =-1  //1 идентификатор проекта
+    override var idInPr:Int =-1  //2 идентификатор внутри проекта, основной для сортировки
+    override var status:Int =-1  //3 статус
+    var create:         Int =0   //4 дату создания
+    var modifi:         Int =0   //5 дату ключевых изменений (включая статус)
+    var author:         Int =0   //6 крайнего автора
+    override var orderI:Int =-1  //7 принудительная сортировка
 
-    init {
-        id      =-1L
-        idPrj   =-1     //фильтр отключен
-        idInPr  =-1     //фильтр отключен
-        status  =-1     //фильтр отключен
-        create  =0      //в базе это ключевое слово, заменено на createData
-        modifi  =0      //в базе это ключевое слово, заменено на modifiData
-        author  =0
-        orderI  =-1     //в базе это ключевое слово, заменено на orderItm
-    }//init
+//    init {
+//        id      =-1L
+//        idPrj   =-1     //фильтр отключен
+//        idInPr  =-1     //фильтр отключен
+//        status  =-1     //фильтр отключен
+//        create  =0      //в базе это ключевое слово, заменено на createData
+//        modifi  =0      //в базе это ключевое слово, заменено на modifiData
+//        author  =0
+//        orderI  =-1     //в базе это ключевое слово, заменено на orderItm
+//    }//init
     abstract override fun newItm(): LinkDBase    //Создание нового элемента с нулевым конструктором на базе имеющегося
     override fun id(): Long { return id }
     abstract override fun paramDAO(): ParametrTable

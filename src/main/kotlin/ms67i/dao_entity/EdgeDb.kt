@@ -4,7 +4,7 @@ package ms67i.dao_entity
  * Описание параметров дуги для взаимодействия с базой данных
  * Создан xx1026 модифицирован 081226
  */
-import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.graph.entityPubl.TaskDescript
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.StatusEnm
 import ms67i.primavera.TskTypEnm

@@ -1,6 +1,6 @@
-package ms67i.Graph.entityGr
+package ms67i.graph.entityGr
 
-import ms67i.Graph.entityPubl.IdTree
+import ms67i.graph.entityPubl.IdTree
 import ms67i.primavera.StatusEnm
 import ms67i.primavera.TskTypEnm
 import ms67i.utilits.IdFieldObj

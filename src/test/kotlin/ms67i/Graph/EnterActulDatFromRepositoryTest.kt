@@ -1,7 +1,7 @@
 package ms67i.Graph
 
-import ms67i.Graph.entityGr.ProdjectR
-import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.graph.entityGr.ProdjectR
+import ms67i.graph.entityPubl.TaskDescript
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.primavera.StatusEnm

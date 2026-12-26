@@ -1,9 +1,8 @@
 package ms67i.primavera
 
-import ms67i.Graph.entityPubl.IdTree
-import ms67i.Graph.entityPubl.TaskDescript
-import ms67i.Graph.entityPubl.WBS
-import ms67i.Graph.entityPubl.WbsCategory
+import ms67i.graph.entityPubl.IdTree
+import ms67i.graph.entityPubl.TaskDescript
+import ms67i.graph.entityPubl.WBS
 import ms67i.primavera.entityStr.PrimRelation
 import ms67i.utilits.IdFieldObj
 
@@ -70,11 +69,6 @@ object PrimStringToInt {
         }//for
         return rez
     }
-
-    fun putWBSCategory(name: String, descript: String=""): Int{
-        return putItmList(name,WbsCategory(),lstWbsCategory, descript) }
-
-
 
     fun putWBSn( name: String, descript: String=""): Int{
         return putTree(name, WBS(),lstWbs, descript)

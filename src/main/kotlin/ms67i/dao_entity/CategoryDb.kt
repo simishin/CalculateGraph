@@ -1,14 +1,21 @@
 package ms67i.dao_entity
 
-import ms67i.dao.MAXidLength
+/**
+ * Создан 261226 вместо data class WbsCategory и как сущность
+ * для любого линейного описания. Для разделения описаний предназначен type.
+ * Идентификатор внутренний предполагаю сквозным.
+ */
 import ms67i.dao.ParametrTable
 
-class CategoryDb: BaseItem()  {
+class CategoryDb(): BaseItem()  {
     var type: Int = -1       //7 псевдоним
     var title: String = ""   //8 описание
+    constructor(idPrj: Int) : this() { this.idPrj=idPrj }
+    constructor(idPrj: Int, type: Int, title: String="") : this() {
+        this.idPrj=idPrj; this.type=type; this.title=title }
     companion object {
         val parametrDAO =
-        ParametrTable("BaseItemSim${PARAM_BASE}type:int*n${MAXidLength}*n,title:varchar063*n")
+        ParametrTable("BaseItemSim${PARAM_BASE}type:int*n,title:varchar063*n")
         //флаг почтения, обновления списка в памяти данными из базы
         var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource

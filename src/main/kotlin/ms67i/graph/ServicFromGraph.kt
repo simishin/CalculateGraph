@@ -1,8 +1,8 @@
-package ms67i.Graph
+package ms67i.graph
 
-import ms67i.Graph.entityGr.EdgeTask
-import ms67i.Graph.entityGr.Knot
-import ms67i.Graph.entityGr.ProdjectR
+import ms67i.graph.entityGr.EdgeTask
+import ms67i.graph.entityGr.Knot
+import ms67i.graph.entityGr.ProdjectR
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.utilits.RootData
 import ms67i.primavera.StatusEnm

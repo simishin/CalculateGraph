@@ -14,6 +14,11 @@ import ms67i.dao.ParametrTable
  *  class TitleDb()  : BaseItem()
  */
 interface LinkDBase {
+    var id: Long
+    var idPrj:  Int
+    var idInPr: Int
+    var orderI: Int
+    var status: Int
     fun paramDAO(): ParametrTable
     fun get(i: Int): Any
     fun set(i: Int, itm: Any)

@@ -1,4 +1,4 @@
-package ms67i.Graph.entityGr
+package ms67i.graph.entityGr
 
 import ms67i.primavera.StatusKnot
 

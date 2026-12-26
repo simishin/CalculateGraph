@@ -1,13 +1,14 @@
 package ms67i.primavera
 
 import ms67i.dao.putCalendar
-import ms67i.Graph.entityPubl.TaskDescript
-import ms67i.Graph.entityPubl.WBS
+import ms67i.dao.putCategory
+import ms67i.graph.entityPubl.TaskDescript
+import ms67i.graph.entityPubl.WBS
 import ms67i.dao.putResource
+import ms67i.graph.TypeCategory
 import ms67i.primavera.PrimStringToInt.addListRelation
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.primavera.PrimStringToInt.lstWbs
-import ms67i.primavera.PrimStringToInt.putWBSCategory
 import ms67i.primavera.PrimStringToInt.putWBSn
 import ms67i.primavera.entityID.PrimTaskGr
 import ms67i.primavera.entityStr.PrimUser
@@ -353,7 +354,8 @@ object PrimConvert {
              * параметры текущего объекта lstTaskDscr
              */
             //определили индекс Категории для заполнения списка WBS
-            val c= putWBSCategory(itm.wbsCategory)
+//            val c= putWBSCategory(itm.wbsCategory)
+            val c= putCategory( TypeCategory.WBS_CATEGORY.ordinal,itm.wbsCategory,0)
             //заполнение WBS
             val w = putWBSn(itm.wbsId)
             val x = lstWbs.firstOrNull{ it.id()==w}

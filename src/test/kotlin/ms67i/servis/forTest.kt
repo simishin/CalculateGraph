@@ -3,11 +3,11 @@ package ms67i.servis
 import ms67i.dao.ConnectSecDBase
 import ms67i.dao.lstCalendar
 import ms67i.dao.lstResource
-import ms67i.Graph.PrimToGraph.convertPrimaveraFormatToGraphD
-import ms67i.Graph.entityGr.EdgeTask
-import ms67i.Graph.entityGr.Knot
-import ms67i.Graph.entityGr.ProdjectR
-import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.graph.PrimToGraph.convertPrimaveraFormatToGraphD
+import ms67i.graph.entityGr.EdgeTask
+import ms67i.graph.entityGr.Knot
+import ms67i.graph.entityGr.ProdjectR
+import ms67i.graph.entityPubl.TaskDescript
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PimaveraIsXlsx.lstRelation
 import ms67i.primavera.PimaveraIsXlsx.lstTask

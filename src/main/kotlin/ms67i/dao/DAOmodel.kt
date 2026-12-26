@@ -22,9 +22,9 @@ import ms67i.dao_entity.ProjectDb
 import ms67i.dao_entity.SynchronizationStatus
 import ms67i.dao_entity.CalendarDb
 import ms67i.dao_entity.ResourceDb
-import ms67i.Graph.entityGr.EdgeTask
-import ms67i.Graph.entityGr.ProdjectR
-import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.graph.entityGr.EdgeTask
+import ms67i.graph.entityGr.ProdjectR
+import ms67i.graph.entityPubl.TaskDescript
 import ms67i.dao_entity.CategoryDb
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
@@ -132,7 +132,7 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     val countTitl = conn.testTableAndCreateRead(lstCalendar,false)
     ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
     val countCat = conn.testTableAndCreateRead(lstCategory,false)
-    ErrorPrnt.NORMAL.prn("countCategory = $countTitl")
+    ErrorPrnt.NORMAL.prn("countCategory = $countCat")
     return ErrorPrnt.NORMAL
 }//inizializSesion
 //----------------Calendar---------------------------
@@ -163,11 +163,9 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Int{
     if (! CalendarDb.isReadLst) readCalendar(idPrjN)
     val y = lstCalendar.find { (it as CalendarDb).name.equals(name, true) }
 //    val y = lstCalendar.find { it.compareBl(x) }
-    if (y!=null) return (y as BaseItem).idInPr
+    if (y!=null) return y.idInPr
     var rez=-1
     for (k in lstCalendar){
-        k as BaseItem
-//        if (k.idPrj!=idPrjN) continue Пусть идентификатор будет сквозной
         if (rez<k.idInPr) rez=k.idInPr
     }
     rez++
@@ -179,13 +177,64 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Int{
     x.orderI= rez
     lstCalendar.add(x)
     return rez
+}//-----------------------------------------------------------------------
+fun reLoadCategory(): Int{
+    var idPrj=0
+    if (lstCategory.isNotEmpty()){
+        val a = lstCategory.first().idPrj
+        val b = lstCategory.last().idPrj
+        idPrj = if (a>b) a else b
+    }
+    val conn = ConnectSecDBase()
+    lstCategory.clear()
+    lstCategory.addAll(conn.read(ResourceDb(0)))
+    if (idPrj>0) lstCategory.addAll(conn.read(ResourceDb(idPrj)))
+    conn.close()
+    CategoryDb.isReadLst=true
+    return lstCategory.size
 }
+fun readCategoryDb(idPrj: Int): Int{
+    val conn = ConnectSecDBase()
+    lstCategory.clear()
+    lstCategory.addAll(conn.read(CategoryDb(0)))
+    if (idPrj>0) lstResource.addAll(conn.read(CategoryDb(idPrj)))
+    conn.close()
+    CategoryDb.isReadLst=true
+    return lstCategory.size
+}
+fun putCategory(x: CategoryDb): Int{
+    return putCategory(x.type,x.title,x.idPrj)}
+fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
+    if (title.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
+    if (! CategoryDb.isReadLst) readCategoryDb(idPrj)
+    val y = lstCategory.find { (it as CalendarDb).name.equals(title, true) }
+    if (y!=null) return y.idInPr
+    var i=CategoryDb.lastIndex - 1
+    val x = CategoryDb()
+    var b: Boolean
+    do {
+        i++
+        b = false
+        for (e in lstCategory) if (e.idInPr == i) {
+            b = true; break
+        }
+    } while (b)
+    CategoryDb.lastIndex = i //сохраняю для следующего прохода
 
+    x.idPrj = idPrj
+    x.idInPr = i
+    x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
+    x.orderI= i
+    x.title = title
+    lstCategory.add(x)
+    return i
+//        return x.idInPr
+}//-----------------------------------------------------------------------
 fun reLoadResurce(): Int{
     var idPrj=0
     if (lstResource.isNotEmpty()){
-        val a = (lstResource.first() as BaseItem).idPrj
-        val b = (lstResource.last() as BaseItem).idPrj
+        val a = lstResource.first().idPrj
+        val b = lstResource.last().idPrj
         idPrj = if (a>b) a else b
     }
     val conn = ConnectSecDBase()
@@ -213,16 +262,6 @@ fun readResource(idPrj: Int=0): Int{
     ResourceDb.isReadLst=true
     return lstResource.size
 }
-fun putCategory(x: CategoryDb): Int{
-    return putCategory(x.type,x.title,x.idPrj)}
-    fun putCategory(type:Int=-1,title:String = "", idPrjN: Int=0): Int{
-        if (title.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
-//        if (! CategoryDb.isReadLst) readCategoryDb(idPrjN)
-
-
-        return 0
-//        return x.idInPr
-    }
 /**
  *
  */
@@ -253,7 +292,7 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
             do {
                 i++
                 b = false
-                for (e in lstResource) if ((e as BaseItem).idInPr == i) {
+                for (e in lstResource) if (e.idInPr == i) {
                     b = true; break
                 }
             } while (b)

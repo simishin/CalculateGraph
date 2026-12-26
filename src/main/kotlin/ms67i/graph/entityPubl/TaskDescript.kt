@@ -1,4 +1,4 @@
-package ms67i.Graph.entityPubl
+package ms67i.graph.entityPubl
 
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.StatusEnm

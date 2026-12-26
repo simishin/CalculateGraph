@@ -1,7 +1,7 @@
-package ms67i.Graph.entityGr
+package ms67i.graph.entityGr
 
-import ms67i.Graph.PrimToGraph.convertConstraintTypeToKnot
-import ms67i.Graph.entityPubl.TaskDescript
+import ms67i.graph.PrimToGraph.convertConstraintTypeToKnot
+import ms67i.graph.entityPubl.TaskDescript
 import ms67i.utilits.RootData
 import ms67i.primavera.StatusEnm
 import ms67i.primavera.StatusKnot

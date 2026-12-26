@@ -1,4 +1,4 @@
-package ms67i.Graph.entityPubl
+package ms67i.graph.entityPubl
 
 /**
  * Базовый класс для композиции вместо наследования,

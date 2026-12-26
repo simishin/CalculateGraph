@@ -2,11 +2,7 @@ package ms67i.model
 
 import ms67i.dao.lstCalendar
 import ms67i.dao.putCalendar
-//import ms67i.Primavera.PrimStringToInt.lstCalendar
 import ms67i.primavera.PrimStringToInt.lstWbs
-import ms67i.primavera.PrimStringToInt.lstWbsCategory
-//import ms67i.Primavera.PrimStringToInt.putCalendar
-import ms67i.primavera.PrimStringToInt.putWBSCategory
 import ms67i.primavera.PrimStringToInt.putWBSn
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -57,13 +53,13 @@ class PublicListTest {
     }//getLstWbs
     @Test
     fun putCatecoryTest(){
-        lstWbsCategory.clear()
-        assertEquals(-2,putWBSCategory(""))
-        assertEquals(0,putWBSCategory("luisa"))
-        assertEquals(0,putWBSCategory("luisa"))
-        var r=putWBSCategory("asd")
-        println("Wbs.size:"+lstWbsCategory.size+"\t  "+r)
-        for (e in lstWbsCategory){ println(e) }
+//        lstWbsCategory.clear()
+//        assertEquals(-2,putWBSCategory(""))
+//        assertEquals(0,putWBSCategory("luisa"))
+//        assertEquals(0,putWBSCategory("luisa"))
+//        var r=putWBSCategory("asd")
+//        println("Wbs.size:"+lstWbsCategory.size+"\t  "+r)
+//        for (e in lstWbsCategory){ println(e) }
     }
 
     @Test //проверен с объектом базы

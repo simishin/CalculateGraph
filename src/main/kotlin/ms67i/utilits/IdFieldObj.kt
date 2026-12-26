@@ -1,6 +1,6 @@
 package ms67i.utilits
 
-import ms67i.Graph.entityPubl.IdTree
+import ms67i.graph.entityPubl.IdTree
 
 /**
  * Создан для получения уникального идентификатора в списке
