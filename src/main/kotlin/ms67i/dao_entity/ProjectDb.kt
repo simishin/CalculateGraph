@@ -8,6 +8,7 @@ package ms67i.dao_entity
  * В отдельном пареметре хранится идентификатор заркала - создателя данного проекта.
  */
 import ms67i.dao.ParametrTable
+import ms67i.dao.lstProject
 import ms67i.dao.mirrorCountMAX
 import ms67i.utilits.RootData
 /*
@@ -28,10 +29,17 @@ class ProjectDb: BaseItem(){
     var dataDat:    Int = RootData  //12 Дата дат проекта
     var mirrorStatus: String= "0".repeat(mirrorCountMAX)     //13 список статусов зеркал
 
-    companion object val parametrDAO =
-        ParametrTable("ProjectDbSim${PARAM_BASE}name:varchar032*n,descript:varchar0253*n,calendarPr:int*n," +
-                "mirrorAuthor:int*n,dataDat:int*n,mirrorStatus:char0${mirrorCountMAX+1}*n")
-
+    companion object: CompanionObjects  {
+        override val parametrDAO =
+            ParametrTable(
+                "ProjectDbSim${PARAM_BASE}name:varchar032*n,descript:varchar0253*n,calendarPr:int*n," +
+                        "mirrorAuthor:int*n,dataDat:int*n,mirrorStatus:char0${mirrorCountMAX + 1}*n")
+        override val newItm: LinkDBase get() = ProjectDb()
+        override var isReadLst: Boolean = false
+        override var lastIndexGlobal:Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = lstProject
+    }
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return ProjectDb() }
 

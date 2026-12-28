@@ -60,7 +60,7 @@ class BaseItemTest {
         assertEquals(-7,conn.isTable(b)) //Table name isEmpty:()
         val x = AuthorDb()
 //        val l: MutableList<LinkDBase> = mutableListOf(x)
-        val y =conn.isTable(x.parametrDAO)
+        val y =conn.isTable(AuthorDb.parametrDAO)
 
         println("==$y")
     }
@@ -117,9 +117,9 @@ class BaseItemTest {
     fun testD() {
         val x = AuthorDb()
         val conn = ConnectSecDBase()
-        val istab= conn.isTable(x.parametrDAO)
+        val istab= conn.isTable(AuthorDb.parametrDAO)
         println("isTable: _$istab _")
-        if (istab<0) {conn.createTable(x.parametrDAO) }
+        if (istab<0) {conn.createTable(AuthorDb.parametrDAO) }
         conn.prnTableList()
         conn.close()
     }

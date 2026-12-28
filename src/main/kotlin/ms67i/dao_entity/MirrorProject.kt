@@ -1,6 +1,7 @@
 package ms67i.dao_entity
 
 import ms67i.dao.ParametrTable
+import ms67i.dao.lstMirror
 
 /**
  *  Создан 111226 как сущностей зеркал проектов, сохраняемых в базе данных
@@ -18,9 +19,15 @@ import ms67i.dao.ParametrTable
 class MirrorProject : BaseItem() {
     var urlMirror: String = ""       //7 псевдоним
     var descript: String = ""   //8 описание
-    companion object val parametrDAO =
-        ParametrTable("MirrorProjectSim${PARAM_BASE}urlMirror:varchar0251*n,descript:varchar0101*n")
-
+    companion object: CompanionObjects {
+        override val parametrDAO =
+            ParametrTable("MirrorProjectSim${PARAM_BASE}urlMirror:varchar0251*n,descript:varchar0101*n")
+        override val newItm: LinkDBase get() = MirrorProject()
+        override var isReadLst: Boolean = false
+        override var lastIndexGlobal:Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = lstMirror
+    }
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return AuthorDb() }
 

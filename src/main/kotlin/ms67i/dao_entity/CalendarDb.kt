@@ -6,6 +6,8 @@ package ms67i.dao_entity
  * Создан 161026. Переделан 071226.
  */
 import ms67i.dao.ParametrTable
+import ms67i.dao.lstCalendar
+
 /*
     var id:     Long    //0 уникальный идентификатор
     var idPrj:  Int     //1 идентификатор проекта
@@ -22,12 +24,15 @@ class CalendarDb()  : BaseItem() {//AuthorDb
     constructor(idPrj: Int) : this() { this.idPrj=idPrj }
     constructor(idPrj: Int, name: String) : this() { this.idPrj=idPrj; this.name=name }
 
-    companion object {
-        val parametrDAO =
+    companion object : CompanionObjects{
+        override val parametrDAO =
             ParametrTable("CalendarDbSim${PARAM_BASE}name:varchar064*n,parameterCalendar:varchar0254*n")
         //флаг почтения, обновления списка в памяти данными из базы
-        var isReadLst: Boolean = false
-//        val lst: MutableList<LinkDBase> = mutableListOf(CalendarDb())
+        override var isReadLst: Boolean = false
+        override val newItm: LinkDBase get() = CalendarDb()
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = lstCalendar
     }
 //    fun lst(): MutableList<LinkDBase> {return lstCalendar}
 

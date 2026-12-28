@@ -17,8 +17,15 @@ import ms67i.dao.ParametrTable
 class AuthorDb() : BaseItem() {//AuthorDb
     var name: String = ""       //7 псевдоним
     var descript: String = ""   //8 описание
-    companion object val parametrDAO =
-        ParametrTable("AuthorDbSim${PARAM_BASE}name:varchar0${MAXidLength}*n,descript:varchar0101*n")
+    companion object: CompanionObjects {
+        override val parametrDAO =
+            ParametrTable("AuthorDbSim${PARAM_BASE}name:varchar0${MAXidLength}*n,descript:varchar0101*n")
+        override val newItm: LinkDBase get() = AuthorDb()
+        override var isReadLst: Boolean = false
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = mutableListOf(AuthorDb()) //заглушка
+    }
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun newItm(): LinkDBase { return AuthorDb() }

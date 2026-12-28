@@ -6,6 +6,7 @@ package ms67i.dao_entity
  * Идентификатор внутренний предполагаю сквозным.
  */
 import ms67i.dao.ParametrTable
+import ms67i.dao.lstCategory
 
 class CategoryDb(): BaseItem()  {
     var type: Int = -1       //7 псевдоним
@@ -13,12 +14,16 @@ class CategoryDb(): BaseItem()  {
     constructor(idPrj: Int) : this() { this.idPrj=idPrj }
     constructor(idPrj: Int, type: Int, title: String="") : this() {
         this.idPrj=idPrj; this.type=type; this.title=title }
-    companion object {
-        val parametrDAO =
+    companion object: CompanionObjects {
+        override val parametrDAO =
         ParametrTable("BaseItemSim${PARAM_BASE}type:int*n,title:varchar063*n")
         //флаг почтения, обновления списка в памяти данными из базы
-        var isReadLst: Boolean = false
+        override val newItm: LinkDBase get() = CategoryDb()
+        override var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = lstCategory
         var lastIndex: Int = 0
     }
     override fun newItm(): LinkDBase { return CategoryDb() }

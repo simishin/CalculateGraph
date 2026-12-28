@@ -1,6 +1,7 @@
 package ms67i.dao
 
 import ms67i.dao_entity.BaseItem
+import ms67i.dao_entity.CompanionObjects
 import ms67i.dao_entity.ErrorPrnt
 import ms67i.dao_entity.LinkDBase
 import ms67i.utilits.secondsNowInt
@@ -93,15 +94,6 @@ class ConnectSecDBase {//ConnectSecDBase
             println("Conect CLOSE/ tables: $i")
         }
     }//prnTableList
-
-    /**
-     * Результат: при создании таблицы возвращается ErrorPrnt.NORMAL.cod()
-     */
-//    fun testTableAndCreate(itm: LinkDBase): Int{
-//        val x = isTable(itm.paramDAO())
-//        return if(x==ErrorPrnt.TABLE_NOT_FOUND.cod())
-//            createTable(itm.paramDAO()) else x
-//    }
     /**
      * Контроль таблиц при инициализации проекта.
      * Если таблица есть, то считываю данные и возвращаю количество считанных сток,
@@ -475,9 +467,57 @@ class ConnectSecDBase {//ConnectSecDBase
             .use { rs-> while (rs.next()) lst.add( setObject(itm, rs))}
         return lst
     }
-
+    fun reLoadLstClass(lsts: List<CompanionObjects>, idPrjN: Int=-1): Int{
+        for (obj in lsts){
+            if (obj.isReadLst) continue //пропускаю, если чтение было
+            val lst = obj.lst
+            val idPrj = if (lst.isNotEmpty() && idPrjN<0){
+                val a = lst.first().idPrj
+                val b = lst.last().idPrj
+                maxOf(a,b)
+            } else idPrjN
+            lst.clear()
+            lst.addAll(readClass(obj))
+            if (idPrj>0) lst.addAll(readClass(obj,idPrj))
+            obj.isReadLst=true
+        }//for lsts
+        return ErrorPrnt.NORMAL.cod()
+    }//reLoadLst--------------------------------------------
+    fun readClass(itm: CompanionObjects, idPrj:Int=0, limit: Int=-1, offset: Int=-1):MutableList<LinkDBase>{
+        val lst = mutableListOf<LinkDBase>()
+        if (connect.isClosed){ ErrorPrnt.CONNECT_CLOSE; return lst }
+        val where = itm.whereSql(idPrj)
+        val orderLimit=itm.orderSql + if (limit > 1) when(typeBase){
+            0-> "LIMIT $limit OFFSET $offset"
+            else -> "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY"
+        } else ""
+        val prm = itm.parametrDAO
+        println("SQL READ: SELECT * FROM ${prm.tabName} $where $orderLimit")
+        connect.createStatement().executeQuery(
+            "SELECT * FROM ${prm.tabName} $where $orderLimit")
+            .use { rs-> while (rs.next()) lst.add( setObject(itm, rs))}
+        return lst
+    }
 }//class ConnectSecDBase ==============================================
 
+private fun setObject(itmb: CompanionObjects, resultSet: ResultSet):LinkDBase{
+    val itm = itmb.newItm  //создание нового элемента
+    val prm = itm.paramDAO()
+    for (i in 0 until prm.lst.size){
+        when(prm.lst[i].type){
+            TypeColumnDbase.INT->   itm.set(i, resultSet.getInt(i+1))
+            TypeColumnDbase.TINYINT-> itm.set(i,resultSet.getByte(i+1))
+            TypeColumnDbase.BIGINT-> itm.set(i,resultSet.getLong(i+1))
+            TypeColumnDbase.FLOAT-> itm.set(i,resultSet.getFloat(i+1))
+            TypeColumnDbase.REAL->  itm.set(i,resultSet.getFloat(i+1))
+            TypeColumnDbase.DOUBLE-> itm.set(i,resultSet.getDouble(i+1))
+            TypeColumnDbase.VARCHAR->itm.set(i,resultSet.getString(i+1))
+            TypeColumnDbase.CHAR->itm.set(i,resultSet.getString(i+1))
+            else -> {}
+        }//when
+    }//for
+    return itm
+}//setObject
 /**
  * Вспомогательная функция для чтения данных из базы
  * вызывается из: read lin 455

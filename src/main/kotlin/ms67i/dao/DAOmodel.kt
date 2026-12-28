@@ -26,6 +26,7 @@ import ms67i.graph.entityGr.EdgeTask
 import ms67i.graph.entityGr.ProdjectR
 import ms67i.graph.entityPubl.TaskDescript
 import ms67i.dao_entity.CategoryDb
+import ms67i.dao_entity.TreeWbsDb
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
 import ms67i.primavera.StatusEnm
@@ -56,6 +57,7 @@ var idNewProdject = 0
 val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
 val lstResource: MutableList<LinkDBase> = mutableListOf(ResourceDb())
 val lstCategory: MutableList<LinkDBase> = mutableListOf(CategoryDb())
+val lstTreeWbs: MutableList<LinkDBase> = mutableListOf(TreeWbsDb())
 /**
  * Инициализация приложения:
  * 1) Проверка наличия таблиц Пользователей (AuthorDbSim) в базе данных,
@@ -77,7 +79,7 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     //Проверка наличия таблиц Пользователей
 
 //    val lst: MutableList<LinkDBase> = mutableListOf(x)
-    val istab= conn.isTable(x.parametrDAO)
+    val istab= conn.isTable(AuthorDb.parametrDAO)
 
     if (istab==0){  //не корректная структура таблицы
         println("Error structure table <Author> in to base ")
@@ -85,7 +87,7 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     }
     if (istab<0) { //таблицы не существует
         println("--- Create first User ---")
-        conn.createTable(x.parametrDAO)
+        conn.createTable(AuthorDb.parametrDAO)
     } else {    //таблица существует и соответствует
 //        val y =conn.read(lst)
         for (itm in conn.read(x)){
@@ -99,6 +101,7 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
         }
     }
     //если автор не найден, то создаю запись о нем в базе
+
     if (isNewAutor) {
         x.idPrj = 0
         x.idInPr = 0
@@ -133,6 +136,8 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
     val countCat = conn.testTableAndCreateRead(lstCategory,false)
     ErrorPrnt.NORMAL.prn("countCategory = $countCat")
+    val countWbs = conn.testTableAndCreateRead(lstTreeWbs,false)
+    ErrorPrnt.NORMAL.prn("countCategory = $countWbs")
     return ErrorPrnt.NORMAL
 }//inizializSesion
 //----------------Calendar---------------------------
@@ -177,7 +182,7 @@ fun putCalendar(name: String, idPrjN: Int=0 ): Int{
     x.orderI= rez
     lstCalendar.add(x)
     return rez
-}//-----------------------------------------------------------------------
+}//=========================================================
 fun reLoadCategory(): Int{
     var idPrj=0
     if (lstCategory.isNotEmpty()){
@@ -193,11 +198,12 @@ fun reLoadCategory(): Int{
     CategoryDb.isReadLst=true
     return lstCategory.size
 }
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 fun readCategoryDb(idPrj: Int): Int{
     val conn = ConnectSecDBase()
     lstCategory.clear()
     lstCategory.addAll(conn.read(CategoryDb(0)))
-    if (idPrj>0) lstResource.addAll(conn.read(CategoryDb(idPrj)))
+    if (idPrj>0) lstCategory.addAll(conn.read(CategoryDb(idPrj)))
     conn.close()
     CategoryDb.isReadLst=true
     return lstCategory.size
@@ -207,7 +213,7 @@ fun putCategory(x: CategoryDb): Int{
 fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
     if (title.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
     if (! CategoryDb.isReadLst) readCategoryDb(idPrj)
-    val y = lstCategory.find { (it as CalendarDb).name.equals(title, true) }
+    val y = lstCategory.find { (it as CategoryDb).title.equals(title, true) }
     if (y!=null) return y.idInPr
     var i=CategoryDb.lastIndex - 1
     val x = CategoryDb()
@@ -220,7 +226,6 @@ fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
         }
     } while (b)
     CategoryDb.lastIndex = i //сохраняю для следующего прохода
-
     x.idPrj = idPrj
     x.idInPr = i
     x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
@@ -228,8 +233,73 @@ fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
     x.title = title
     lstCategory.add(x)
     return i
-//        return x.idInPr
-}//-----------------------------------------------------------------------
+}//-----------------------------------------------------------------
+fun readTreeWbsDb(idPrj: Int): Int{
+    val conn = ConnectSecDBase()
+    lstTreeWbs.clear()
+    lstTreeWbs.addAll(conn.read(TreeWbsDb(0)))
+    if (idPrj>0) lstTreeWbs.addAll(conn.read(TreeWbsDb(idPrj)))
+    conn.close()
+    TreeWbsDb.isReadLst=true
+    return lstTreeWbs.size
+}//------------------
+fun reLoadTreeWbs(): Int{
+    var idPrj=0
+    if (lstTreeWbs.isNotEmpty()){
+        val a = lstTreeWbs.first().idPrj
+        val b = lstTreeWbs.last().idPrj
+        idPrj = if (a>b) a else b
+    }
+    val conn = ConnectSecDBase()
+    lstTreeWbs.clear()
+    lstTreeWbs.addAll(conn.read(ResourceDb(0)))
+    if (idPrj>0) lstTreeWbs.addAll(conn.read(ResourceDb(idPrj)))
+    conn.close()
+    TreeWbsDb.isReadLst=true
+    return lstTreeWbs.size
+}//-----------------------
+fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
+    if (name.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
+    if (! TreeWbsDb.isReadLst) readTreeWbsDb(idPrj)
+    var level =-1 //уровень вложенности
+    var root =-1
+    var bg: Int //начальное значение
+    var en =-1//конечное значение
+    var str: String
+    var i: Int
+    do {
+        level++
+        bg=en+1
+        en =name.indexOf('.',bg)//конечное значение
+        str = if (en>0) name.substring(bg,en)
+        else name.substring(bg)
+        val x = TreeWbsDb(idPrj,type)
+        x.name = str
+        x.level = level
+        x.root = root
+        val y = lstTreeWbs.find { (it as TreeWbsDb).isEquivalent(x) }
+        if (y!=null) i = y.idInPr
+        else{
+            i=TreeWbsDb.lastIndexGlobal - 1
+            val x = TreeWbsDb()
+            var b: Boolean
+            do {
+                i++
+                b = false
+                for (e in lstTreeWbs) if (e.idInPr == i) {
+                    b = true; break
+                }
+            } while (b)
+            x.idInPr = i
+            x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
+            x.orderI= i
+            lstTreeWbs.add(x)
+        }
+        root= i
+    } while (en>0)
+    return i
+}//----------------------------------
+//==================================================================
 fun reLoadResurce(): Int{
     var idPrj=0
     if (lstResource.isNotEmpty()){

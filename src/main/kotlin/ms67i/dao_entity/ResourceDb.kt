@@ -4,6 +4,7 @@ package ms67i.dao_entity
  * ms67i.utilits.IdFieldObj data class Resource
  */
 import ms67i.dao.ParametrTable
+import ms67i.dao.lstResource
 
 /*
     var id:     Long    //0 уникальный идентификатор
@@ -26,13 +27,17 @@ class ResourceDb()  : BaseItem() {
     constructor(idPrj: Int, name: String, title: String="") : this() {
         this.idPrj=idPrj; this.name=name; this.title=title }
 
-    companion object {
-        val parametrDAO =
+    companion object: CompanionObjects {
+        override val parametrDAO =
             ParametrTable("ResourceDbSim${PARAM_BASE}name:varchar064*n,title:varchar0254*n," +
                     "type:int*n,role:int*n,unitMeasure:int*n,defaultUnit:int*n")
+        override val newItm: LinkDBase get() = ResourceDb()
         //флаг почтения, обновления списка в памяти данными из базы
-        var isReadLst: Boolean = false
+        override var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override val lst: MutableList<LinkDBase> get() = lstResource
         var lastIndex: Int = 0
 //        val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
     }

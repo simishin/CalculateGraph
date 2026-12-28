@@ -63,6 +63,10 @@ enum class ErrorPrnt {
     NAME_IS_EMPTY{//13
     override fun prn(x: Any, s: String): Int{
         println("Name isEmpty:(${x}) $s");
+        return -ordinal; }},
+    BEYOND_THE_RANGE{//14 //выход за диапазон значений
+    override fun prn(x: Any, s: String): Int{
+        println("Beyond the range:(${x}) $s");
         return -ordinal; }};
     abstract fun prn(x: Any ="", s: String=""): Int
     fun cod(): Int{ return -ordinal}
