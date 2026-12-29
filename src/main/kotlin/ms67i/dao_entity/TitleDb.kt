@@ -23,7 +23,7 @@ var name: String = ""       //7 псевдоним
         ParametrTable("TitleDbSim${PARAM_BASE}name:varchar032*n,descript:varchar0101*n")
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return TitleDb() }
+//    override fun newItm(): LinkDBase { return TitleDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

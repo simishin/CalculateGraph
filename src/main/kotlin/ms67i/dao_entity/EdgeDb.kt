@@ -50,12 +50,8 @@ class EdgeDb: BaseItem(){
     var freeFloat:  Int=-1  //32 для тестирования
 
 
-    companion object {
-//        fun find(idProdj: Int, idDescr: Int): Long {
-//            for (x in dataBaseTableEdge)
-//                if (x.idProdj == idProdj && x.idDescr == idDescr) return x.id
-//            return -1
-//        }//find
+    companion object: CompanionObjects {
+
         fun parametrFrom(status:StatusEnm, type:TskTypEnm, constType:ConstraintTypEnm, duratiType: Int): Int{
             return (status.ordinal shl 24)+(type.ordinal shl 16)+(constType.ordinal shl 8)+duratiType
         }//parametrFrom
@@ -66,10 +62,6 @@ class EdgeDb: BaseItem(){
             val constType= ((parametr ushr 8) and 32)
             val z= ConstraintTypEnm.entries[if (constType >  19) 0 else constType]
             return Triple(x,y,z)
-        }
-
-        fun parametrToDuratiType(parametr: Int): Int{
-            return parametr and 3
         }
 
         fun create(idNewProdject: Int, edgeTaskId: Int, descr: TaskDescript):EdgeDb{
@@ -105,17 +97,20 @@ class EdgeDb: BaseItem(){
             rez.freeFloat = descr.freeFloat
             return rez
         }//creat
-
-     val parametrDAO =
+    override val parametrDAO =
         ParametrTable("EdgeDbSim${PARAM_BASE}name:varchar032*n,descript:varchar0253*n," +
                 "idWB:int*n,idSubPrj:int*n,idSubWBS:int*n,parametr:int*n,predId:int*n,succId:int*n," +
                 "idEdgeRoot:int*n,resourceId:int*n,durationAct:int*n,durationOrg:int*n,durationRem:int*n," +
                 "calendar:int*n,dataConsPrm:int*n,dataConsSec:int*n,dataActStr:int*n,dataActFin:int*n," +
                 "dataEarlSt:int*n,dataEarlFn:int*n,dataLateSt:int*n,dataLateFn:int*n," +
                 "dataPlanFn:int*n,dataPlanSt:int*n,freeFloat:int*n")
+        override var isReadLst: Boolean = false
+        override val newLinkBase: LinkDBase get() = EdgeDb()
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override var lst: MutableList<LinkDBase> = mutableListOf()
 }//companion object
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return EdgeDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {
@@ -155,7 +150,7 @@ class EdgeDb: BaseItem(){
             BEG+3 -> idSubPrj   = itm as Int   //11  ссылка на суб проект декомпозиции данной работы
             BEG+4 -> idSubWBS   = itm as Int   //12  ссылка на суб WBS декомпозиции данной работы
             BEG+5 -> parametr   = itm as Int   //13  свернутые значения status, type, constType, duratiType
-            BEG+6 -> predId     = itm as Int   //14  дентификатор узла начала внутри проекта (для восстановления связей)
+            BEG+6 -> predId     = itm as Int   //14  идентификатор узла начала внутри проекта (для восстановления связей)
             BEG+7 -> succId     = itm as Int   //15  идентификатор узла окончания внутри проекта (для восстановления связей)
             BEG+8 -> idEdgeRoot = itm as Int   //16 НЕ УДАЛЯТЬ ссылка для преобразования PrimConvert.initListRelationGrN() 187,188,405,*******************
             BEG+9 -> resourceId = itm as Int   //17 30 (*)Resource ID

@@ -26,6 +26,7 @@ import ms67i.graph.entityGr.EdgeTask
 import ms67i.graph.entityGr.ProdjectR
 import ms67i.graph.entityPubl.TaskDescript
 import ms67i.dao_entity.CategoryDb
+import ms67i.dao_entity.CompanionObjects
 import ms67i.dao_entity.TreeWbsDb
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
@@ -43,7 +44,7 @@ const val MAXidLength= 32   //Максимальная длинна иденти
  */
 val lstMirror: MutableList<LinkDBase> = mutableListOf(MirrorProject())
 val lstProject: MutableList<LinkDBase> = mutableListOf(ProjectDb())
-var offcetMirror:Int = 0    //Смещение идентификаторов работ внутри проекта привязанных к зеркалу проекта
+//var offcetMirror:Int = 0    //Смещение идентификаторов работ внутри проекта привязанных к зеркалу проекта
 /**
  * Взаимодействие графа в оперативной памяти с базой данных. Верхний уровень
  * Создан 161026
@@ -54,7 +55,7 @@ var idNewProdject = 0
 /**
  * Списки отображения данных базы для оперативной работы
  */
-val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
+val lstCalendar: MutableList<LinkDBase> = mutableListOf()
 val lstResource: MutableList<LinkDBase> = mutableListOf(ResourceDb())
 val lstCategory: MutableList<LinkDBase> = mutableListOf(CategoryDb())
 val lstTreeWbs: MutableList<LinkDBase> = mutableListOf(TreeWbsDb())
@@ -87,10 +88,10 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     }
     if (istab<0) { //таблицы не существует
         println("--- Create first User ---")
-        conn.createTable(AuthorDb.parametrDAO)
+        conn.createTable(AuthorDb)
     } else {    //таблица существует и соответствует
 //        val y =conn.read(lst)
-        for (itm in conn.read(x)){
+        for (itm in conn.read(AuthorDb)){
             val x = itm as AuthorDb
             if (x.name.equals(user,false)) {
                 idAuthor= x.author
@@ -117,45 +118,30 @@ fun inizializSesion(conn: ConnectSecDBase,test: String=""): ErrorPrnt {
     }
     ErrorPrnt.NORMAL.prn("=== idAuthor: $idAuthor")
     //Проверка таблицы (MirrorProjectSim) зеркал
-    val countMirr = conn.testTableAndCreateRead(lstMirror)
+    val countMirr = conn.testTableAndCreateRead(MirrorProject)
     ErrorPrnt.NORMAL.prn("countMirr = $countMirr")
     //Проверка таблицы (ProjectDbSim) проектов
-    val countPrj = conn.testTableAndCreateRead(lstProject)
+    val countPrj = conn.testTableAndCreateRead(ProjectDb)
     ErrorPrnt.NORMAL.prn("countPrj = $countPrj")
     //Проверка таблицы дуг (EdgeDbSim)
     val lstEdge: MutableList<LinkDBase> = mutableListOf(EdgeDb())
-    val countEdge = conn.testTableAndCreateRead(lstEdge,false)
+    val countEdge = conn.testTableAndCreateRead(EdgeDb,false)
     ErrorPrnt.NORMAL.prn("countEdge = $countEdge")
     //Проверка таблицы узлов (KnotDbSim)
     val lstKnot: MutableList<LinkDBase> = mutableListOf(KnotDb())
-    val countKnot = conn.testTableAndCreateRead(lstKnot,false)
+    val countKnot = conn.testTableAndCreateRead(KnotDb,false)
     ErrorPrnt.NORMAL.prn("countKnot = $countKnot")
     //Проверка таблицы описания (CalendarDbSim)
 //    val lstCalnd: MutableList<LinkDBase> = mutableListOf(CalendarDb())
-    val countTitl = conn.testTableAndCreateRead(lstCalendar,false)
+    val countTitl = conn.testTableAndCreateRead(CalendarDb,false)
     ErrorPrnt.NORMAL.prn("countCalendar = $countTitl")
-    val countCat = conn.testTableAndCreateRead(lstCategory,false)
+    val countCat = conn.testTableAndCreateRead(CategoryDb,false)
     ErrorPrnt.NORMAL.prn("countCategory = $countCat")
-    val countWbs = conn.testTableAndCreateRead(lstTreeWbs,false)
+    val countWbs = conn.testTableAndCreateRead(TreeWbsDb,false)
     ErrorPrnt.NORMAL.prn("countCategory = $countWbs")
     return ErrorPrnt.NORMAL
-}//inizializSesion
+}//inizializSesion ===================================================
 //----------------Calendar---------------------------
-/**
- * Чтение календаря из базы с сохранением в локальном списке.
- * Вначале читаю глобальный (с идентификатором проекта =0),
- * а затем читаю календари проекта.
- * Использую статический список календарей: lstCalendar
- * Должна вызываться перед конвертацией проекта
- */
-fun readCalendar(idPrj: Int=0){
-    val conn = ConnectSecDBase()
-    lstCalendar.clear()
-    lstCalendar.addAll(conn.read(CalendarDb(0)))
-    if (idPrj>0) lstCalendar.addAll(conn.read(CalendarDb(idPrj)))
-    conn.close()
-    CalendarDb.isReadLst=true
-}
 
 /**
  * Добавление календаря или выдача идентификатора существующего по совпадению имени
@@ -163,56 +149,30 @@ fun readCalendar(idPrj: Int=0){
  * Результат: возвращаю идентификатор (сквозной) внутритроектный
  */
 fun putCalendar(name: String, idPrjN: Int=0 ): Int{
+    val kl= CalendarDb
     if (name.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
-//    val x= CalendarDb(idPrjN,name)
-    if (! CalendarDb.isReadLst) readCalendar(idPrjN)
-    val y = lstCalendar.find { (it as CalendarDb).name.equals(name, true) }
-//    val y = lstCalendar.find { it.compareBl(x) }
+    if (! kl.isReadLst)
+        ConnectSecDBase().reLoadLstClass(listOf(CalendarDb),idPrjN)
+    val y = kl.lst.find { (it as CalendarDb).name.equals(name, true) }
     if (y!=null) return y.idInPr
-    var rez=-1
-    for (k in lstCalendar){
-        if (rez<k.idInPr) rez=k.idInPr
-    }
-    rez++
+    val i=  whatIdDb(CalendarDb,idPrjN)
     val x=CalendarDb()
     x.idPrj = idPrjN
-    x.idInPr = rez
+    x.idInPr = i
     x.name = name
     x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
-    x.orderI= rez
-    lstCalendar.add(x)
-    return rez
+    x.orderI= i
+    kl.lst.add(x)
+    return i
 }//=========================================================
-fun reLoadCategory(): Int{
-    var idPrj=0
-    if (lstCategory.isNotEmpty()){
-        val a = lstCategory.first().idPrj
-        val b = lstCategory.last().idPrj
-        idPrj = if (a>b) a else b
-    }
-    val conn = ConnectSecDBase()
-    lstCategory.clear()
-    lstCategory.addAll(conn.read(ResourceDb(0)))
-    if (idPrj>0) lstCategory.addAll(conn.read(ResourceDb(idPrj)))
-    conn.close()
-    CategoryDb.isReadLst=true
-    return lstCategory.size
-}
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-fun readCategoryDb(idPrj: Int): Int{
-    val conn = ConnectSecDBase()
-    lstCategory.clear()
-    lstCategory.addAll(conn.read(CategoryDb(0)))
-    if (idPrj>0) lstCategory.addAll(conn.read(CategoryDb(idPrj)))
-    conn.close()
-    CategoryDb.isReadLst=true
-    return lstCategory.size
-}
 fun putCategory(x: CategoryDb): Int{
     return putCategory(x.type,x.title,x.idPrj)}
-fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
+fun putCategory(type:Int=-1, title:String = "", idPrjN: Int=0): Int{
     if (title.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
-    if (! CategoryDb.isReadLst) readCategoryDb(idPrj)
+    if (! CategoryDb.isReadLst)
+        ConnectSecDBase().reLoadLstClass(listOf(CategoryDb),idPrjN)
     val y = lstCategory.find { (it as CategoryDb).title.equals(title, true) }
     if (y!=null) return y.idInPr
     var i=CategoryDb.lastIndex - 1
@@ -226,7 +186,7 @@ fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
         }
     } while (b)
     CategoryDb.lastIndex = i //сохраняю для следующего прохода
-    x.idPrj = idPrj
+    x.idPrj = idPrjN
     x.idInPr = i
     x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
     x.orderI= i
@@ -234,33 +194,10 @@ fun putCategory(type:Int=-1,title:String = "", idPrj: Int=0): Int{
     lstCategory.add(x)
     return i
 }//-----------------------------------------------------------------
-fun readTreeWbsDb(idPrj: Int): Int{
-    val conn = ConnectSecDBase()
-    lstTreeWbs.clear()
-    lstTreeWbs.addAll(conn.read(TreeWbsDb(0)))
-    if (idPrj>0) lstTreeWbs.addAll(conn.read(TreeWbsDb(idPrj)))
-    conn.close()
-    TreeWbsDb.isReadLst=true
-    return lstTreeWbs.size
-}//------------------
-fun reLoadTreeWbs(): Int{
-    var idPrj=0
-    if (lstTreeWbs.isNotEmpty()){
-        val a = lstTreeWbs.first().idPrj
-        val b = lstTreeWbs.last().idPrj
-        idPrj = if (a>b) a else b
-    }
-    val conn = ConnectSecDBase()
-    lstTreeWbs.clear()
-    lstTreeWbs.addAll(conn.read(ResourceDb(0)))
-    if (idPrj>0) lstTreeWbs.addAll(conn.read(ResourceDb(idPrj)))
-    conn.close()
-    TreeWbsDb.isReadLst=true
-    return lstTreeWbs.size
-}//-----------------------
-fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
+fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrjN: Int=0): Int{
     if (name.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
-    if (! TreeWbsDb.isReadLst) readTreeWbsDb(idPrj)
+    if (! TreeWbsDb.isReadLst)
+        ConnectSecDBase().reLoadLstClass(listOf(TreeWbsDb),idPrjN)
     var level =-1 //уровень вложенности
     var root =-1
     var bg: Int //начальное значение
@@ -273,7 +210,7 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
         en =name.indexOf('.',bg)//конечное значение
         str = if (en>0) name.substring(bg,en)
         else name.substring(bg)
-        val x = TreeWbsDb(idPrj,type)
+        val x = TreeWbsDb(idPrjN,type)
         x.name = str
         x.level = level
         x.root = root
@@ -281,7 +218,7 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
         if (y!=null) i = y.idInPr
         else{
             i=TreeWbsDb.lastIndexGlobal - 1
-            val x = TreeWbsDb()
+
             var b: Boolean
             do {
                 i++
@@ -290,6 +227,7 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
                     b = true; break
                 }
             } while (b)
+            val x = TreeWbsDb()
             x.idInPr = i
             x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
             x.orderI= i
@@ -300,38 +238,6 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrj: Int=0): Int{
     return i
 }//----------------------------------
 //==================================================================
-fun reLoadResurce(): Int{
-    var idPrj=0
-    if (lstResource.isNotEmpty()){
-        val a = lstResource.first().idPrj
-        val b = lstResource.last().idPrj
-        idPrj = if (a>b) a else b
-    }
-    val conn = ConnectSecDBase()
-    lstResource.clear()
-    lstResource.addAll(conn.read(ResourceDb(0)))
-    if (idPrj>0) lstResource.addAll(conn.read(ResourceDb(idPrj)))
-    conn.close()
-    ResourceDb.isReadLst=true
-    return lstResource.size
-}
-/**
- * Чтение календаря из базы с сохранением в локальном списке.
- * Вначале читаю глобальный (с идентификатором проекта =0),
- * а затем читаю календари проекта.
- * Использую статический список календарей: lstCalendar
- * Должна вызываться перед конвертацией проекта
- */
-fun readResource(idPrj: Int=0): Int{
-    val conn = ConnectSecDBase()
-    lstResource.clear()
-//    lstResource.addAll(conn.read(ResourceDb(-1)))//читаю все подряд
-    lstResource.addAll(conn.read(ResourceDb(0)))
-    if (idPrj>0) lstResource.addAll(conn.read(ResourceDb(idPrj)))
-    conn.close()
-    ResourceDb.isReadLst=true
-    return lstResource.size
-}
 /**
  *
  */
@@ -342,7 +248,7 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
                 type:Int=-1,role:Int =-1,unitMeasure:Int=-1,defaultUnit:Int=-1): Int {
     if ((name.isEmpty()) && (title.isEmpty())) return ErrorPrnt.NAME_IS_EMPTY.prn()
     if (!ResourceDb.isReadLst) {
-        readResource(idPrjN)
+        ConnectSecDBase().reLoadLstClass(listOf(ResourceDb),idPrjN)
         println(" Read Base (putResource) ${lstResource.size}")
     }
     var resName:ResourceDb? = null
@@ -367,7 +273,6 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
                 }
             } while (b)
             ResourceDb.lastIndex = i //сохраняю для следующего прохода
-//            val x = ResourceDb()
             x.idPrj = idPrjN
             x.idInPr = i
             x.status = StatusEnm.ACTIV.ordinal + BaseItem.LOCALCREATE //Сдан впервые локально
@@ -379,7 +284,6 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
             x.unitMeasure = unitMeasure
             x.defaultUnit = defaultUnit
             lstResource.add(x)
-//            lstResource.plus(x)
             return i
         }
 
@@ -412,8 +316,6 @@ fun putResource(name: String, title:String = "", idPrjN: Int=0,
     x.defaultUnit = defaultUnit
     return x.idInPr
 }
-
-
 /**
  * Временная заглушка. Пока не проработаны функция синхронизации зеркал
  * Просто синхронизирую все подряд.
@@ -475,7 +377,7 @@ fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
     val conn = ConnectSecDBase()
     conn.insert(prj)    //сохранили в базе данных
     //обновляю список проектов
-    conn.read(lstProject)
+    conn.reLoadLstClass(listOf(ProjectDb))
     //сохранение узлов со списком подстановок
     val lstKDb: MutableList<LinkDBase> = mutableListOf(KnotDb())
     for ( i in lstKnot.indices){
@@ -493,6 +395,7 @@ fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
     //сохранение дуг с описанием и подмененными идентификаторами узлов
     val lstEdge: MutableList<LinkDBase> = mutableListOf(EdgeDb())
     for ( i in lstEdge.indices){
+        //--------------------------VVVVVVVVVVVV----------------------------
         val y= lstEdge[i] as EdgeTask
         val d = lstTaskDscr.firstOrNull { it.idDescr == y.idDescr }?:
             TaskDescript(-1,-1,StatusEnm.PLAN,-1,
@@ -539,20 +442,22 @@ fun ProdjectR.createProjectToDb(rootPrj: Int=0): ErrorPrnt{
 
 /**
  * Универсальная функция определения первого свободного идентификатора объекта в списке
- * использует интерфейс LinkDBase
  * Учитываю, что список сформирован с фильтром на идентификатор проекта
  * Статус не учитывается так, как в любой момент может поменяться
  * и идентификатор должен быть зарезервирован.
  */
-fun whatIdDb(lst: List<LinkDBase>, id: Int = lst.size): Int {
-    var i = id - 1
+private fun whatIdDb(kl: CompanionObjects,idPrj:Int=0,beg: Int=-1): Int {
+    val idPrjQ = idPrj.coerceAtLeast(0)//if (idPrj <1) 0 else idPrj
+    var i = if(beg<0) { (if (idPrjQ < 1) kl.lastIndexGlobal else kl.lastIndexProject )-1 } else beg
+    i = i.coerceAtLeast(-1)
     var b: Boolean
     do {
         i++
         b = false
-        for (e in lst) if ((e as BaseItem).idInPr == i) {
+        for (e in kl.lst) if ((e.idInPr == i )&& (idPrjQ == e.idPrj)){
             b = true; break
         }
     } while (b)
+    if(idPrjQ<1) kl.lastIndexGlobal=i else kl.lastIndexProject=i
     return i
 }//isID

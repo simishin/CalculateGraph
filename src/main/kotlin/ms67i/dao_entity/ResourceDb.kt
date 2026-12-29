@@ -23,7 +23,7 @@ class ResourceDb()  : BaseItem() {
     var role:   Int     =-1 //основная роль
     var unitMeasure: Int=-1 //единица измерения
     var defaultUnit: Int=-1 //количество элементов по умолчанию
-    constructor(idPrj: Int) : this() { this.idPrj=idPrj }
+
     constructor(idPrj: Int, name: String, title: String="") : this() {
         this.idPrj=idPrj; this.name=name; this.title=title }
 
@@ -31,7 +31,7 @@ class ResourceDb()  : BaseItem() {
         override val parametrDAO =
             ParametrTable("ResourceDbSim${PARAM_BASE}name:varchar064*n,title:varchar0254*n," +
                     "type:int*n,role:int*n,unitMeasure:int*n,defaultUnit:int*n")
-        override val newItm: LinkDBase get() = ResourceDb()
+        override val newLinkBase: LinkDBase get() = ResourceDb()
         //флаг почтения, обновления списка в памяти данными из базы
         override var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource
@@ -39,9 +39,8 @@ class ResourceDb()  : BaseItem() {
         override var lastIndexProject: Int = 0
         override val lst: MutableList<LinkDBase> get() = lstResource
         var lastIndex: Int = 0
-//        val lstCalendar: MutableList<LinkDBase> = mutableListOf(CalendarDb())
     }
-//    fun lst(): MutableList<LinkDBase> {return lstCalendar}
+
     override fun isEquivalent(obj: LinkDBase): Boolean {
         if (obj !is ResourceDb) {return false}
         return  obj.name==this.name &&  obj.type==this.type && obj.role==this.role
@@ -49,7 +48,6 @@ class ResourceDb()  : BaseItem() {
                 &&  obj.title==this.title && obj.idPrj==this.idPrj }
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return ResourceDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {
@@ -76,7 +74,7 @@ class ResourceDb()  : BaseItem() {
     }
 
     override fun toString(): String {
-        return super.toString()+ "\n\t${this::class.simpleName}(n'$name', t$type',r$role'," +
-                "u'$unitMeasure',d$defaultUnit', t'$title')"
+        return super.toString()+ "\n\t${this::class.simpleName}( '$name' '$title' " +
+                "=>t$type,r$role'u'$unitMeasure,d$defaultUnit')"
     }
 }//ResourseDb

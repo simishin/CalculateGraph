@@ -31,7 +31,7 @@ class TreeWbsDb(): BaseItem() {
         override val parametrDAO =
             ParametrTable("${this::class.simpleName}Sim${PARAM_BASE}type:int*n," +
                     "level:int*n,root:int*n,category:int*n,name:varchar063*n,title:varchar063*n")
-        override val newItm: LinkDBase get() = TreeWbsDb()
+        override val newLinkBase: LinkDBase get() = TreeWbsDb()
         //флаг почтения, обновления списка в памяти данными из базы
         override var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource
@@ -39,7 +39,7 @@ class TreeWbsDb(): BaseItem() {
         override var lastIndexProject: Int = 0
         override val lst: MutableList<LinkDBase> get() = lstTreeWbs
     }
-    override fun newItm(): LinkDBase { return TreeWbsDb() }
+//    override fun newItm(): LinkDBase { return TreeWbsDb() }
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

@@ -22,14 +22,14 @@ class MirrorProject : BaseItem() {
     companion object: CompanionObjects {
         override val parametrDAO =
             ParametrTable("MirrorProjectSim${PARAM_BASE}urlMirror:varchar0251*n,descript:varchar0101*n")
-        override val newItm: LinkDBase get() = MirrorProject()
+        override val newLinkBase: LinkDBase get() = MirrorProject()
         override var isReadLst: Boolean = false
         override var lastIndexGlobal:Int = 0
         override var lastIndexProject: Int = 0
         override val lst: MutableList<LinkDBase> get() = lstMirror
     }
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return AuthorDb() }
+//    override fun newItm(): LinkDBase { return AuthorDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

@@ -1,13 +1,10 @@
 package ms67i.dao_entity
-
-
 /**
  * Текстовые описания элементов проекта и критериев объектов
  * Создан 161026. Переделан 071226.
  */
 import ms67i.dao.ParametrTable
 import ms67i.dao.lstCalendar
-
 /*
     var id:     Long    //0 уникальный идентификатор
     var idPrj:  Int     //1 идентификатор проекта
@@ -21,7 +18,6 @@ import ms67i.dao.lstCalendar
 class CalendarDb()  : BaseItem() {//AuthorDb
     var name: String = ""       //7 псевдоним
     var parameterCalendar: String = ""   //8 описание
-    constructor(idPrj: Int) : this() { this.idPrj=idPrj }
     constructor(idPrj: Int, name: String) : this() { this.idPrj=idPrj; this.name=name }
 
     companion object : CompanionObjects{
@@ -29,18 +25,16 @@ class CalendarDb()  : BaseItem() {//AuthorDb
             ParametrTable("CalendarDbSim${PARAM_BASE}name:varchar064*n,parameterCalendar:varchar0254*n")
         //флаг почтения, обновления списка в памяти данными из базы
         override var isReadLst: Boolean = false
-        override val newItm: LinkDBase get() = CalendarDb()
+        override val newLinkBase: LinkDBase get() = CalendarDb()
         override var lastIndexGlobal: Int = 0
         override var lastIndexProject: Int = 0
         override val lst: MutableList<LinkDBase> get() = lstCalendar
     }
-//    fun lst(): MutableList<LinkDBase> {return lstCalendar}
 
     override fun isEquivalent(obj: LinkDBase): Boolean {
         return name.equals((obj as CalendarDb).name, true)
     }
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return CalendarDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

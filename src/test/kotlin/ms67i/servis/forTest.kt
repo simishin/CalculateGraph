@@ -1,8 +1,7 @@
 package ms67i.servis
 
 import ms67i.dao.ConnectSecDBase
-import ms67i.dao.lstCalendar
-import ms67i.dao.lstResource
+import ms67i.dao_entity.CompanionObjects
 import ms67i.graph.PrimToGraph.convertPrimaveraFormatToGraphD
 import ms67i.graph.entityGr.EdgeTask
 import ms67i.graph.entityGr.Knot
@@ -86,16 +85,6 @@ fun ProdjectR.addEdge(predKnot: Int,
     }
     if (lstKnot[predKnot].status==StatusKnot.Reserv)  lstKnot[predKnot]=Knot(predKnot as Long,-1,-1,-1,-1)
     if (lstKnot[sucKnot].status==StatusKnot.Reserv) lstKnot[sucKnot]=Knot(sucKnot as Long,-1,-1,-1,-1)
-
-//    var isPr=false
-//    var isSu=false
-//    for (x in lstKnot){
-//        if (x.id == predKnot){isPr=true}
-//        if (x.id == sucKnot ){isSu=true}
-//        if (isSu && isPr) break
-//    }
-//    if (!isPr) {lstKnot.add(Knot(predKnot,-1,-1,-1,-1))}
-//    if (!isSu) {lstKnot.add(Knot(sucKnot,-1,-1,-1,-1))}
 }//addEdge
 /**
  * Добавление или корректировка параметров существующего узла
@@ -111,21 +100,7 @@ fun ProdjectR.addKnot(id: Int,
         repeat(k){lstKnot.add(Knot(-1, -1, -1, -1, -1, StatusKnot.Reserv))}
         println("= $k (${lstKnot.size})")
     }
-//    if (lstKnot[id].status==StatusKnot.Reserv)
         lstKnot[id] = Knot(id as Long,-1, -1, constDataPrm,constDataSec,status)
-
-//    var isKnot: Knot?=null
-//    for (x in lstKnot) if (x.id == id) {
-//            isKnot = x
-//            break
-//        }
-//    if (isKnot==null) {
-//        lstKnot.add(Knot(id,-1, -1, constDataPrm,constDataSec,status))
-//        return
-//    }
-//    isKnot.constDataPrm=constDataPrm
-//    isKnot.status=status
-//    isKnot.constDataSec=constDataSec
 }//addKnot
 /**
  * Расширение функционала класса Knot в части печати параметров объекта класса
@@ -230,17 +205,11 @@ fun prnRelationGr(){
             typRelat(q), prdId(q), susId(q)))
     }}
 //------------------------------------------------
-fun prnCalendarLst(s: String=""): Int{
-    println(">>> prnCalendarLst:")
-    for ( x in lstCalendar) println(x)
-    println("--- lstCalendar.size=${lstCalendar.size} $s")
-    return lstCalendar.size
-}
-fun prnResourceLst(s: String=""): Int{
-    println("*** prnResourceLst:")
-    for ( x in lstResource) println(x)
-    println("--- lstResource.size=${lstResource.size} $s")
-    return lstResource.size
+fun prnClassLst(kl:CompanionObjects, s: String=""): Int{
+    println("*** ${kl.newLinkBase::class.simpleName} (${kl.isReadLst}):")
+    for ( x in kl.lst) println(x)
+    println("--- size=${kl.lst.size} $s")
+    return kl.lst.size
 }
 //-------------------------------------------------------------------------
 fun addTaskPrim(id: Int)
@@ -438,8 +407,8 @@ fun ProdjectR.isEdgeRelation(vararg x: Int): Boolean {
     return rez
 }//isEdgeRelation
 
-fun ConnectSecDBase.printConecn(){
-    if(connect.isClosed) println("connect Closed")
-    else println("connect Normal")
+fun ConnectSecDBase.printConecn(s: String=""){
+    if(connect.isClosed) println("@\tconnect Closed $s")
+    else println("@\tconnect Normal $s")
 }
 

@@ -22,11 +22,16 @@ class KnotDb :BaseItem(){
 
     var earlyTask:  Int=RootData    //8 временная ссылка, раннею временную метку (для расчета вперед)
     var lateTask:   Int=RootData    //9 позднею временную метку (для расчета назад)
-    companion object val parametrDAO =
-        ParametrTable("KnotDbSim${PARAM_BASE}earlyTask:int*n,lateTask:int*n")
-
+    companion object : CompanionObjects{
+        override val parametrDAO =
+            ParametrTable("KnotDbSim${PARAM_BASE}earlyTask:int*n,lateTask:int*n")
+        override var isReadLst: Boolean = false
+        override val newLinkBase: LinkDBase get() = KnotDb()
+        override var lastIndexGlobal: Int = 0
+        override var lastIndexProject: Int = 0
+        override var lst: MutableList<LinkDBase> = mutableListOf()
+    }
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return KnotDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

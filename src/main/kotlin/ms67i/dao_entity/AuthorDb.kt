@@ -20,15 +20,15 @@ class AuthorDb() : BaseItem() {//AuthorDb
     companion object: CompanionObjects {
         override val parametrDAO =
             ParametrTable("AuthorDbSim${PARAM_BASE}name:varchar0${MAXidLength}*n,descript:varchar0101*n")
-        override val newItm: LinkDBase get() = AuthorDb()
+        override val newLinkBase: LinkDBase get() = AuthorDb()
         override var isReadLst: Boolean = false
         override var lastIndexGlobal: Int = 0
         override var lastIndexProject: Int = 0
-        override val lst: MutableList<LinkDBase> get() = mutableListOf(AuthorDb()) //заглушка
+        override val lst: MutableList<LinkDBase> get() = mutableListOf() //заглушка
     }
 
     override fun paramDAO(): ParametrTable { return parametrDAO }
-    override fun newItm(): LinkDBase { return AuthorDb() }
+//    override fun newItm(): LinkDBase { return AuthorDb() }
 
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

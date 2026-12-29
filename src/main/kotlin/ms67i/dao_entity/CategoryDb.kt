@@ -18,7 +18,7 @@ class CategoryDb(): BaseItem()  {
         override val parametrDAO =
         ParametrTable("BaseItemSim${PARAM_BASE}type:int*n,title:varchar063*n")
         //флаг почтения, обновления списка в памяти данными из базы
-        override val newItm: LinkDBase get() = CategoryDb()
+        override val newLinkBase: LinkDBase get() = CategoryDb()
         override var isReadLst: Boolean = false
         //Последний использованный локальный идентификатор при добавлении в список lstResource
         override var lastIndexGlobal: Int = 0
@@ -26,7 +26,7 @@ class CategoryDb(): BaseItem()  {
         override val lst: MutableList<LinkDBase> get() = lstCategory
         var lastIndex: Int = 0
     }
-    override fun newItm(): LinkDBase { return CategoryDb() }
+//    override fun newItm(): LinkDBase { return CategoryDb() }
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {

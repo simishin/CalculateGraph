@@ -22,18 +22,6 @@ abstract class  BaseItem: LinkDBase {//baseItem
     var author:         Int =0   //6 крайнего автора
     override var orderI:Int =-1  //7 принудительная сортировка
 
-//    init {
-//        id      =-1L
-//        idPrj   =-1     //фильтр отключен
-//        idInPr  =-1     //фильтр отключен
-//        status  =-1     //фильтр отключен
-//        create  =0      //в базе это ключевое слово, заменено на createData
-//        modifi  =0      //в базе это ключевое слово, заменено на modifiData
-//        author  =0
-//        orderI  =-1     //в базе это ключевое слово, заменено на orderItm
-//    }//init
-    abstract override fun newItm(): LinkDBase    //Создание нового элемента с нулевым конструктором на базе имеющегося
-    override fun id(): Long { return id }
     abstract override fun paramDAO(): ParametrTable
     override fun get(i: Int): Any { //Извлечение параметров из элемента
         return when(i){
@@ -63,7 +51,8 @@ abstract class  BaseItem: LinkDBase {//baseItem
     }
 
     override fun toString(): String {
-        return "BaseItem( $id: $idPrj`$idInPr =${status.and(SYNCHRON-1)} " +
+        return "BaseItem( $id: $idPrj`$idInPr =" +
+                "${status.and(SYNCHRON-1)} " +
                 (if(status.and(DELETE)==0) "_" else "D") +
                 (if(status.and(UPDATE)==0) "_" else "U") +
                 (if(status.and(MODIFIED)==0) "_" else "M") +
@@ -73,17 +62,7 @@ abstract class  BaseItem: LinkDBase {//baseItem
                 (if(status.and(SYNCHRON)==0) "-" else "S") +
                 " ($create / $modifi) $author #$orderI )"
     }
-    override fun orderSql(): String{return " ORDER BY orderItm, idInPr "}
-    override fun whereSql(one: Boolean): String {
-        if (id > -1) return kotlin.text.StringBuilder("WHERE id = $id").toString()
-        if (idPrj <0 ) return ""
-        val rez = kotlin.text.StringBuilder("WHERE idPrj = $idPrj")
-        if (idInPr > -1 && one) rez.append(" AND idInPr = $idInPr")
-//        if (status > -1) rez.append(" AND status = $status")
-//        if (status > -1) rez.append(" AND status BETWEEN ${status and 0b11000} AND ${(status and 0b11000)+7}")
-//        if (id > -1) rez.append(" AND id = $id")
-        return rez.toString()
-    }//sqlSelect
+
     companion object {
         const val PARAM_BASE = ",id:bigint*ip,idPrj:int*n,idInPr:int*n,status:int*n,createData:int*n,modifiData:int*n,author:int*n,orderItm:int*n,"
         const val BEG=8   //количество занятых позиций для get и set полей объектов

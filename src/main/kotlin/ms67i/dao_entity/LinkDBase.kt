@@ -22,15 +22,15 @@ interface LinkDBase {
     fun paramDAO(): ParametrTable
     fun get(i: Int): Any
     fun set(i: Int, itm: Any)
-    fun id(): Long  //используется при UPDATE
+//    fun id(): Long  //используется при UPDATE
     fun orderSql(): String {return "id"}
-    fun whereSql(one: Boolean): String
+//    fun whereSql(one: Boolean): String
     fun isEquivalent(obj: LinkDBase):Boolean  {return false }
 //    fun lst(): MutableList<LinkDBase>
     /**
      * Создание нового элемента с нулевым конструктором на базе имеющегося
      */
-    fun newItm(): LinkDBase
+//    fun newItm(): LinkDBase
     /**
      * Позиция с которой начинаются параметры изменяемые при расчете и не влияющие на "modifiData"
      * Если значение меньше BaseItem.beg, то динамических параметров нет у конкретного класса.
