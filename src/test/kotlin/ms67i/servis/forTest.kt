@@ -24,7 +24,6 @@ import ms67i.primavera.StatusKnot
 import ms67i.primavera.TskTypEnm
 import ms67i.primavera.entityStr.PrimRelation
 import ms67i.primavera.entityStr.PrimTask
-import ms67i.primavera.whatID
 import ms67i.utilits.nowData
 import ms67i.utilits.translData
 
@@ -56,7 +55,18 @@ fun convertPrimaveraFormatToGraph():ProdjectR{
         "test-first")//taskName
     return convertPrimaveraFormatToGraphD(descript)
 }
-
+private fun whatID( id: Int = lstTaskDscr.size): Int {
+    var i = id - 1
+    var b: Boolean
+    do {
+        i++
+        b = false
+        for (e in lstTaskDscr) if (e.idDescr == i) {
+            b = true; break
+        }
+    } while (b)
+    return i
+}//isID
 /**
  * Добавление дуги с анализом и при необходимости добавления узлов
  */

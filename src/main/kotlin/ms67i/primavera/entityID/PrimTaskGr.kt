@@ -1,9 +1,7 @@
 package ms67i.primavera.entityID
 
-import ms67i.graph.entityPubl.IdTree
 import ms67i.primavera.ConstraintTypEnm
 import ms67i.primavera.TskTypEnm
-import ms67i.utilits.IdFieldObj
 
 /**
  * Класс создан 310726 взамен class PrimTaskId
@@ -33,12 +31,7 @@ data class PrimTaskGr(
     var idSucTask:  Int=-1,  //ссылка на последователя
     var idPrdRl:    Int=-1, //ссылка на предшествующую зависимость
     var idSucRl:    Int=-1, //ссылка на последующую зависимость
-): IdFieldObj {
-    override fun id(): Int { return id }
+) {
+//    override fun id(): Int { return id }
 
-    override fun isEQ(e: IdTree): Boolean { return this.id == e.id }
-
-    override fun new(eId: IdTree): IdFieldObj {
-        TODO("Not yet implemented")
-    }
 }//class PrimTaskGr

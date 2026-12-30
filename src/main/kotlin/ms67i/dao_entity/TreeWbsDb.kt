@@ -18,15 +18,16 @@ import ms67i.dao.lstTreeWbs
     var order:  Int     //7 принудительная сортировка
  */
 class TreeWbsDb(): BaseItem() {
-    var type: Int = -1       //7 псевдоним
-    var level:  Int=-1//уровень вложенности
-    var root:   Int=-1//ссылка не верхний уровень
-    var category: Int=-1//категория
-    var name:  String=""//наименование
-    var title: String = ""   //8 описание
-    constructor(idPrj: Int) : this() { this.idPrj=idPrj }
-    constructor(idPrj: Int, type: Int, title: String="") : this() {
-        this.idPrj=idPrj; this.type=type; this.title=title }
+    var type: Int = -1      // 7 псевдоним
+    var level:  Int=-1      // 8 уровень вложенности
+    var root:   Int=-1      // 9 ссылка не верхний уровень
+    var category: Int=-1    //10 категория (НЕ учавствует в сравнении элементов)
+    var name:  String=""    //11 наименование (зазделенное точками)
+    var title: String = ""  //12 описание (НЕ учавствует в сравнении элементов)
+
+    constructor(type:Int, idPrj:Int, name:String="", level:Int=-1,root:Int=-1,idInPr:Int=-1, title:String=""):this() {
+        this.idPrj=idPrj; this.idInPr=idInPr; this.type=type; this.level=level; this.root=root;this.name=name; this.title=title }
+
     companion object: CompanionObjects {
         override val parametrDAO =
             ParametrTable("${this::class.simpleName}Sim${PARAM_BASE}type:int*n," +
@@ -39,7 +40,18 @@ class TreeWbsDb(): BaseItem() {
         override var lastIndexProject: Int = 0
         override val lst: MutableList<LinkDBase> get() = lstTreeWbs
     }
-//    override fun newItm(): LinkDBase { return TreeWbsDb() }
+
+    override fun isEquivalent(obj: LinkDBase): Boolean {
+        if (this === obj) return true
+        if (javaClass != obj.javaClass) return false
+        obj as TreeWbsDb
+        val b = (this.idInPr==obj.idInPr)or(this.idInPr<0)or(obj.idInPr<0)
+        return this.type==obj.type && this.idPrj==obj.idPrj &&
+                this.name==obj.name &&
+                this.level==obj.level &&this.root==obj.root && b
+//        return super.isEquivalent(obj)
+    }
+
     override fun paramDAO(): ParametrTable { return parametrDAO }
     override fun get(i: Int): Any {
         return if (i<BEG) super.get(i) else when (i) {
@@ -64,5 +76,5 @@ class TreeWbsDb(): BaseItem() {
         }
     }
     override fun toString(): String {
-        return super.toString()+ "\n\t${this::class.simpleName}(t$type L$level R$root N$name` '$title')" }
+        return super.toString()+ "\n\t${this::class.simpleName}(tp$type Lv$level Rt$root `$name` '$title')" }
 }

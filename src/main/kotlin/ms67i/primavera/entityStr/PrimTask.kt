@@ -1,15 +1,13 @@
 package ms67i.primavera.entityStr
 
-import ms67i.graph.entityPubl.IdTree
 import ms67i.primavera.PrmFildEnum
-import ms67i.utilits.IdFieldObj
 
 /**
  * Создан 260625 в рамках проекта CalculateGraph.
  * Описывает зависимости между работами полученные при
  * расшифровке листа TASK файла XLSX, формируемым Primavera
  */
-class PrimTask(idEtm: Int) : PrimaItrf, IdFieldObj {//class PrimTask
+class PrimTask(idEtm: Int) : PrimaItrf {//class PrimTask
     //PrimTask
     var id:         Int = idEtm //внутренний идентификатор
         get()   = field
@@ -63,18 +61,7 @@ class PrimTask(idEtm: Int) : PrimaItrf, IdFieldObj {//class PrimTask
     var predList:String=""      //58 (*)Predecessors (A1000, A1010)
     var succList:String=""      //59 (*)Successors
     //------------------------------------------------------
-    override fun id(): Int{return id}//interface IdFieldObj
-//    override fun put(eId: IdTree): IdFieldObj {
-//        TODO("Not yet implemented")
-//    }
-
-    override fun isEQ(e: IdTree): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun new(eId: IdTree): IdFieldObj {
-        TODO("Not yet implemented")
-    }
+//    override fun id(): Int{return id}//interface IdFieldObj
 
     override fun prn(bgn: String, end: String): String {
         return "$bgn $id: \t'$actId' $activStatus $durationOrg '$taskName' \t$wbsId \t'$resourcList' \t#$prjId $end"

@@ -49,7 +49,8 @@ class ResourceDbTest {
 //        val x= ResourceDb()
         val a= conn.testTableAndCreateRead(kl,true)
         println("Test Table ($a) ${kl.lst.size}")
-        if (a != ErrorPrnt.NORMAL.cod()) return
+        assertEquals(ErrorPrnt.NORMAL.cod(),a)
+//        if (a != ErrorPrnt.NORMAL.cod()) return
         for ( x in conn.read(kl)) println(x)
 //        for ( x in conn.read(x)) println(x)
 

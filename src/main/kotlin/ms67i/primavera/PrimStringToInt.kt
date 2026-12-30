@@ -1,10 +1,7 @@
 package ms67i.primavera
 
-import ms67i.graph.entityPubl.IdTree
 import ms67i.graph.entityPubl.TaskDescript
-import ms67i.graph.entityPubl.WBS
 import ms67i.primavera.entityStr.PrimRelation
-import ms67i.utilits.IdFieldObj
 
 /**
  * Преобразование списка работ и связей с выделением вспомогательной информации:
@@ -21,10 +18,10 @@ import ms67i.utilits.IdFieldObj
  */
 object PrimStringToInt {
     var lstTaskDscr = ArrayList<TaskDescript>()//список описания работ
-    var lstWbs: ArrayList<IdFieldObj> = ArrayList()//список WBS
-    var lstResurs = ArrayList<IdFieldObj>()//основных ресурсов
-    var lstWbsCategory = ArrayList<IdFieldObj>()//категорий WBS
-//    var lstCalendar = ArrayList<IdFieldObj>()//список календарей
+//    var lstWbs: ArrayList<IdFieldObj> = ArrayList()//список WBS
+//    var lstResurs = ArrayList<IdFieldObj>()//основных ресурсов
+//    var lstWbsCategory = ArrayList<IdFieldObj>()//категорий WBS
+
 
     //------------------------------------------------------------------------
 
@@ -69,79 +66,5 @@ object PrimStringToInt {
         }//for
         return rez
     }
-
-    fun putWBSn( name: String, descript: String=""): Int{
-        return putTree(name, WBS(),lstWbs, descript)
-    }
-
-//-------------------------------------------------------
-
-    /**
-     * Заполнение древовидного списка элементов
-     * с реализацией нахождения уникального идентификатора.
-     * Используется data class IdTree как составной идентификатор
-     * Объекты определяются через interface IdFieldObj
-     * Создан 160726 взамен getIdWbsTree, getTree, addWbs, itmAdd
-     */
-    private fun putTree(
-        name: String,
-        obj: IdFieldObj,
-        lst: ArrayList<IdFieldObj>,
-        descript: String=""
-    ): Int {
-        if (name.isEmpty()) return -2
-        var level =-1 //уровень вложенности
-        var root =-1
-        var bg: Int //начальное значение
-        var en =-1//конечное значение
-        var str: String
-        var eId: IdTree
-        var rez: Int
-        do {
-            level++
-            bg=en+1
-            en =name.indexOf('.',bg)//конечное значение
-            str = if (en>0) name.substring(bg,en)
-                else name.substring(bg)
-            eId = IdTree(str,level,root,descript,-1)
-            val x = lst.firstOrNull{ it.isEQ(eId)}
-            if (x==null){
-                rez = whatID(lst)
-                eId.id=rez
-                lst.add(obj.new(eId))
-            }
-            else { rez =   x.id() }
-            root= rez
-        }while (en>0)
-        return rez
-    }//putTree
-
-    /**
-     * Функция для помещения элементов в линейный список
-     * с реализацией нахождения уникального идентификатора.
-     * Используется data class IdTree как составной идентификатор
-     * Объекты определяются через interface IdFieldObj
-     * создан 160726 взамен getIdCategory, getIdProdject, getCalendar
-     */
-    private fun putItmList(
-        name: String,
-        obj: IdFieldObj,
-        lst: ArrayList<IdFieldObj>,
-        descript: String=""
-    ): Int {
-        if (name.isEmpty()) return -2
-        var rez: Int
-        val eId = IdTree(name,-1,-1,descript)
-//        println("$eId")
-        val x = lst.firstOrNull{ it.isEQ(eId)}
-        if (x==null){
-            rez = whatID(lst)
-            eId.id=rez
-            lst.add(obj.new(eId))
-        }
-        else { rez =   x.id() }
-        return rez
-    }//putItmList
-
 
 }//object PublicList ===============================================

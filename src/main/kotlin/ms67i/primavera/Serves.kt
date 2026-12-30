@@ -1,7 +1,7 @@
 package ms67i.primavera
 
+import ms67i.graph.entityGr.EdgeTask
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
-import ms67i.utilits.IdFieldObj
 import ms67i.utilits.RootData
 
 enum class RelTypEnm{
@@ -227,7 +227,7 @@ fun resourceType(status: String): Int {
  * Универсальная функция определения первого свободного идентификатора объекта в списке
  * использует интерфейс IdFieldObj
  */
-fun whatID(lst: List<IdFieldObj>, id: Int = lst.size): Int {
+fun whatID(lst: List<EdgeTask>, id: Int = lst.size): Int {
     var i = id - 1
     var b: Boolean
     do {
@@ -240,16 +240,5 @@ fun whatID(lst: List<IdFieldObj>, id: Int = lst.size): Int {
     return i
 }//isID
 
-fun whatID( id: Int = lstTaskDscr.size): Int {
-    var i = id - 1
-    var b: Boolean
-    do {
-        i++
-        b = false
-        for (e in lstTaskDscr) if (e.idDescr == i) {
-            b = true; break
-        }
-    } while (b)
-    return i
-}//isID
+
 

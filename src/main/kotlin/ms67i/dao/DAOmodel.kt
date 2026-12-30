@@ -3,7 +3,7 @@ package ms67i.dao
  * Пакет DAOmodel.kt предназначен для операций с базой данных:
  * 1) Проверка существования таблиц
  * 2) определение идентификатора текущего "автора"
- * 3) сохранение проекта в базу данных (class ProdjectR -> EdgeTask, Knot )
+ * 3) сохранение проекта в базу данных (class ProdjectR -> EdgeTask, Knot)
  * 4) извлечение проекта из базы данных
  * 5) нахождение свободных идентификаторов сущностей текущего проекта (fun whatIdDb)
  * 6) хранение оперативной информации: Идентификатор текущего проекта (), идентификатор автора (idAuthor),
@@ -44,7 +44,7 @@ const val MAXidLength= 32   //Максимальная длинна иденти
  */
 val lstMirror: MutableList<LinkDBase> = mutableListOf(MirrorProject())
 val lstProject: MutableList<LinkDBase> = mutableListOf(ProjectDb())
-//var offcetMirror:Int = 0    //Смещение идентификаторов работ внутри проекта привязанных к зеркалу проекта
+//var offcetMirror:Int = 0 //Смещение идентификаторов работ внутри проекта привязанных к зеркалу проекта
 /**
  * Взаимодействие графа в оперативной памяти с базой данных. Верхний уровень
  * Создан 161026
@@ -194,7 +194,7 @@ fun putCategory(type:Int=-1, title:String = "", idPrjN: Int=0): Int{
     lstCategory.add(x)
     return i
 }//-----------------------------------------------------------------
-fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrjN: Int=0): Int{
+fun putTreeWbs(type:Int, idPrjN: Int=0, name: String, category: Int=-1, title:String = ""): Int{
     if (name.isEmpty()) return ErrorPrnt.NAME_IS_EMPTY.prn()
     if (! TreeWbsDb.isReadLst)
         ConnectSecDBase().reLoadLstClass(listOf(TreeWbsDb),idPrjN)
@@ -210,12 +210,19 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrjN: Int=0): Int
         en =name.indexOf('.',bg)//конечное значение
         str = if (en>0) name.substring(bg,en)
         else name.substring(bg)
-        val x = TreeWbsDb(idPrjN,type)
+        val x = TreeWbsDb()
+        x.idPrj = idPrjN
+        x.type = type
         x.name = str
         x.level = level
         x.root = root
         val y = lstTreeWbs.find { (it as TreeWbsDb).isEquivalent(x) }
-        if (y!=null) i = y.idInPr
+        if (y!=null) {
+            i = y.idInPr
+            y as TreeWbsDb
+            if (y.category<0 && category>=0 ) y.category=category
+            if (y.title.isEmpty() && title.isNotEmpty() ) y.title=title
+        }
         else{
             i=TreeWbsDb.lastIndexGlobal - 1
 
@@ -227,10 +234,12 @@ fun putTreeWbs(type:Int=-1, name: String, title:String = "", idPrjN: Int=0): Int
                     b = true; break
                 }
             } while (b)
-            val x = TreeWbsDb()
+
             x.idInPr = i
-            x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
             x.orderI= i
+            x.status = StatusEnm.ACTIV.ordinal +BaseItem.LOCALCREATE //Сдан впервые локально
+            x.category = category
+            x.title = title
             lstTreeWbs.add(x)
         }
         root= i

@@ -159,15 +159,6 @@ fun ProdjectR.storeOfCalculateDataToRepository(){
         tskDscr.dataLateFn= eKnot.lateTask
     }//for lstKnot
 }//fun storeOfCalculateDataToRepository
-/**
- * Декомпозиция дуги расчетного графив новый граф
- * Параметры: идентификатор дуги, подлежащей декомпозиции;
- * новый начальный идентификатор узлов и новый начальный идентификатор дуг.
- * Результат: новый объект ProdjectGr
- */
-//fun ProdjectR.createNewGraphFromEdge(idEdge: Int, newIdKnot: Int=0, newIdEdge: Int=0): ProdjectR? {
-
-//}//fun ProdjectGr.createNewGraphFromEdge
 
 /**
  * Нормализация графа.
@@ -463,22 +454,3 @@ fun ProdjectR.add(grph: ProdjectR, idKnotPairLst: IntArray): Boolean {
     return true
 }//fun ProdjectGr.add
 
-/**
- * Выделение из расчетного графа подграфа.
- * Параметры: два списка узлов исходного графа,
- * где в первом списке перечислены узлы после которых
- * находится выделяемые в новый граф дуги.
- * Во втором списке - узды до которых находятся выделяемые дуги.
- */
-fun ProdjectR.sub( begKnotLst: IntArray,endKnotLst: IntArray): Boolean {
-    if (begKnotLst.isEmpty()) return false
-    if (endKnotLst.isEmpty()) return false
-    /**
-     *
-     */
-
-
-
-
-    return true
-}

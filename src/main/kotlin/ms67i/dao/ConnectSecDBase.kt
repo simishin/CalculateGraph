@@ -380,12 +380,14 @@ class ConnectSecDBase {//ConnectSecDBase
             connect.autoCommit = false // Отключаем автокоммит
             connect.createStatement().use { q ->
                 for (itm in itmN.lst) {
-                    if ((itm as BaseItem).id < 0) continue //обход для существующих
+                    if ((itm as BaseItem).id < 0) continue //обход для НЕ существующих
                     if (itmN.newLinkBase::class != itm::class) continue //обход по несовпадению типов
-                    if (itm.status < BaseItem.DELETE) continue //обход если установлен флаг
+                    if (itm.status < BaseItem.DELETE) continue //обход если НЕ установлен флаг
                     val sql = "DELETE FROM ${itmN.parametrDAO.tabName} ${itmN.whereSqlId(itm.id)}"
                     println("\nDELETE: $sql")
                     q.addBatch(sql)
+                    if (itm.idPrj==0) itmN.lastIndexGlobal.coerceAtMost(itm.idInPr)
+                    else itmN.lastIndexProject.coerceAtMost(itm.idInPr)
                 }
                 rez = q.executeBatch().sum()
             }

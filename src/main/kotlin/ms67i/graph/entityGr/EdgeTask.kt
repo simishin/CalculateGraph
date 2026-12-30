@@ -1,9 +1,7 @@
 package ms67i.graph.entityGr
 
-import ms67i.graph.entityPubl.IdTree
 import ms67i.primavera.StatusEnm
 import ms67i.primavera.TskTypEnm
-import ms67i.utilits.IdFieldObj
 
 /**
  * Описание работы в виде дуги.
@@ -27,20 +25,9 @@ data class EdgeTask(
     var rsrvTk: Int= -1,//свободный резерв, временная ссылка
     var dataStr:Int= 0,//ранняя или фактическая дата начала
     var dataFin:Int=-1,//Поздняя или фактическая дата окончания. Временная ссылка
-): IdFieldObj {
-    override fun id(): Int { return id }
-
-    override fun isEQ(e: IdTree): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun new(eId: IdTree): IdFieldObj {
-        TODO("Not yet implemented")
-    }
-
-    override fun isEQandSET(other: IdTree): Boolean {
-        return super.isEQandSET(other)
-    }
+) {
+//    override
+    fun id(): Int { return id }
 
     fun prn(){println(": %2d (%2d) %2d=%2d %4s %2d %5s [%3d] %s %s #%3d".format(
         id,idDescr, predId,

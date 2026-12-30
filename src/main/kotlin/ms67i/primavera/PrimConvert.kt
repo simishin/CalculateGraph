@@ -3,13 +3,11 @@ package ms67i.primavera
 import ms67i.dao.putCalendar
 import ms67i.dao.putCategory
 import ms67i.graph.entityPubl.TaskDescript
-import ms67i.graph.entityPubl.WBS
 import ms67i.dao.putResource
+import ms67i.dao.putTreeWbs
 import ms67i.graph.TypeCategory
 import ms67i.primavera.PrimStringToInt.addListRelation
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
-import ms67i.primavera.PrimStringToInt.lstWbs
-import ms67i.primavera.PrimStringToInt.putWBSn
 import ms67i.primavera.entityID.PrimTaskGr
 import ms67i.primavera.entityStr.PrimUser
 
@@ -332,6 +330,7 @@ object PrimConvert {
      * Результат: ИСТИНА, если что-то пошло не так
      */
     fun initListTaskGr(p: PrimUser?): Boolean{
+        var idPrj = 0 //добавлено 301226 для определения нового проекта
         if (p==null){
             println("PrimUser is Not initialize ( PimaveraIsXlsx.formatData() )")
             return true}
@@ -355,16 +354,17 @@ object PrimConvert {
              */
             //определили индекс Категории для заполнения списка WBS
 //            val c= putWBSCategory(itm.wbsCategory)
-            val c= putCategory( TypeCategory.WBS_CATEGORY.ordinal,itm.wbsCategory,0)
+            val c= putCategory( TypeCategory.WBS_CATEGORY.ordinal,itm.wbsCategory,idPrj)
             //заполнение WBS
-            val w = putWBSn(itm.wbsId)
-            val x = lstWbs.firstOrNull{ it.id()==w}
-            if (x != null){
-                x as WBS
-                x.category=c
-                val n = itm.wbsName
-                if (n.isNotEmpty()) x.descript=n
-            }
+            val wbsIdInPrj = putTreeWbs(TypeCategory.WBS_CATEGORY.ordinal,idPrj,itm.wbsId,c,itm.wbsName)
+//            w = putWBSn(itm.wbsId)
+//            val x = lstWbs.firstOrNull{ it.id()==w}
+//            if (x != null){
+//                x as WBS
+//                x.category=c
+//                val n = itm.wbsName
+//                if (n.isNotEmpty()) x.descript=n
+//            }
             //заполнение описания
 
             /**
@@ -377,7 +377,8 @@ object PrimConvert {
                 iddb,
                 itm.id,
                 StatusEnm.entries[itm.activStatus],
-                putWBSn(itm.wbsId),
+//                putWBSn(itm.wbsId),
+                wbsIdInPrj,
                 TskTypEnm.entries[itm.activType],
                 constraintTypeConvert(itm.constPrm,itm.constSec),
                 itm.actId,

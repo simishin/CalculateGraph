@@ -1,6 +1,5 @@
 package ms67i.utilits
 
-import ms67i.dao.lstCalendar
 import ms67i.JsonXlsx.OperationJSON
 import ms67i.JsonXlsx.entityJSON.SerializMs67i
 import ms67i.JsonXlsx.entityJSON.SheetXlsxJson
@@ -8,12 +7,9 @@ import ms67i.primavera.PimaveraIsXlsx
 import ms67i.primavera.PimaveraIsXlsx.lstRelation
 import ms67i.primavera.PimaveraIsXlsx.lstTask
 import ms67i.primavera.PimaveraIsXlsx.setingsIdTask
-//import ms67i.Primavera.PrimStringToInt.lstCalendar
-import ms67i.primavera.PrimStringToInt.lstResurs
+
 import ms67i.primavera.PrimStringToInt.lstTaskDscr
-import ms67i.primavera.PrimStringToInt.lstWbs
-import ms67i.primavera.PrimStringToInt.lstWbsCategory
-//import ms67i.Primavera.PublicList.lstWbsT
+
 
 import ms67i.utils.ExitSystemProg
 import org.junit.jupiter.api.Assertions.*
@@ -85,11 +81,11 @@ class ExitSystemProgTest {
         for (d in lstTaskDscr)println("$d")
 
 //        for (e in lstProdject)println("$e")
-        for (e in lstWbs)println("$e")
-        println("lstResurs=${lstResurs.size}")
-        for (e in lstResurs)println("$e")
-        for (e in lstCalendar)println("$e")
-        for (e in lstWbsCategory)println("$e")
+//        for (e in lstWbs)println("$e")
+//        println("lstResurs=${lstResurs.size}")
+//        for (e in lstResurs)println("$e")
+//        for (e in lstCalendar)println("$e")
+//        for (e in lstWbsCategory)println("$e")
     }//fun
 
 }//class ExitSystemProgTest
